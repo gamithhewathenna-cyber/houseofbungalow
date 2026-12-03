@@ -177,9 +177,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($label === '') {
                         $error = 'Enter a name for the page.';
                     } else {
-                        $pageKey = substr(strtolower(preg_replace('/[^a-z0-9]/', '', $label)), 0, 40);
+                        $slugInput = trim($_POST['slug'] ?? '');
+                        $pageKey = substr(strtolower(preg_replace('/[^a-z0-9]/', '', $slugInput !== '' ? $slugInput : $label)), 0, 40);
                         if (strlen($pageKey) < 2) {
-                            $error = 'That name needs at least 2 letters or numbers in it.';
+                            $error = $slugInput !== ''
+                                ? 'The slug needs at least 2 letters or numbers in it.'
+                                : 'That name needs at least 2 letters or numbers in it.';
                         } else {
                             // Self-heal: if an earlier delete of this exact
                             // page left debris behind (e.g. a server
@@ -273,10 +276,16 @@ include __DIR__ . '/layout.php';
     <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
     <input type="hidden" name="action" value="create">
     <div class="field-row">
-      <label>Page Name
-        <input type="text" name="label" placeholder="e.g. Christmas Day" maxlength="100" required>
+      <label>Page Title
+        <input type="text" name="label" id="newPageLabel" placeholder="e.g. Christmas Day" maxlength="100" required>
       </label>
-      <span class="help">This becomes the page title, its sidebar label, and its web address (e.g. "Christmas Day" → yoursite.com/christmasday).</span>
+      <span class="help">This becomes the page heading and its sidebar label.</span>
+    </div>
+    <div class="field-row">
+      <label>Slug (web address)
+        <input type="text" name="slug" id="newPageSlug" placeholder="auto-generated from the title, e.g. christmasday" maxlength="40">
+      </label>
+      <span class="help">This becomes the page's web address (e.g. "christmasday" → yoursite.com/christmasday.php). Letters and numbers only - leave empty to generate it from the title automatically.</span>
     </div>
     <div class="field-row">
       <label>Template
@@ -288,6 +297,19 @@ include __DIR__ . '/layout.php';
     </div>
     <div class="form-actions"><button class="btn">Create Page</button></div>
   </form>
+  <script>
+  (function () {
+    var label = document.getElementById('newPageLabel');
+    var slug = document.getElementById('newPageSlug');
+    if (!label || !slug) return;
+    var slugTouched = false;
+    slug.addEventListener('input', function () { slugTouched = true; });
+    label.addEventListener('input', function () {
+      if (slugTouched) return;
+      slug.value = label.value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40);
+    });
+  })();
+  </script>
 <?php else: ?>
   <p class="group-help" style="margin-top:30px;">You're at the <?= CUSTOM_PAGE_LIMIT ?>-page limit - delete one above to create a different one.</p>
 <?php endif; ?>
