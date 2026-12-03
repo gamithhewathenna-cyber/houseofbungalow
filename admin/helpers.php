@@ -193,5 +193,14 @@ function crop_ratio_for_key(string $key): string
         'below_cocktails_image2'  => '1:1',
         'below_cocktails_image3'  => '1:1',
     ];
-    return $ratios[$key] ?? '';
+    if (isset($ratios[$key])) {
+        return $ratios[$key];
+    }
+    // Custom pages created from a template (admin > Page Templates) use a
+    // per-page prefix (e.g. "christmasday_hero_image") that can't be
+    // listed above ahead of time, so fall back by suffix instead.
+    if (substr($key, -11) === '_hero_image') {
+        return '16:9';
+    }
+    return '';
 }

@@ -7,8 +7,6 @@ $page_meta_description = setting('__PREFIX___p1');
 include __DIR__ . '/includes/header.php';
 
 $__PREFIX___hero_image = asset(setting('__PREFIX___hero_image', 'assets/img/restaurant.jpg'));
-$__PREFIX___hero_video = setting('__PREFIX___hero_video');
-$__PREFIX___hero_video_mime = ['mp4' => 'video/mp4', 'webm' => 'video/webm', 'mov' => 'video/quicktime'][strtolower(pathinfo($__PREFIX___hero_video, PATHINFO_EXTENSION))] ?? 'video/mp4';
 
 $__PREFIX___sitting_cats = blocks('__PREFIX___sitting_cat');
 $__PREFIX___sitting_items = [];
@@ -69,13 +67,7 @@ function render___PREFIX___sitting_items(array $items): void
 
 <!-- Hero ------------------------------------------------------------- -->
 <?php if (section_visible('__PREFIX___hero')): ?>
-<section class="hero"<?php if (!$__PREFIX___hero_video): ?> style="background-image:url('<?= e($__PREFIX___hero_image) ?>');"<?php endif; ?>>
-  <?php if ($__PREFIX___hero_video): ?>
-    <video class="hero-video" autoplay muted loop playsinline preload="auto">
-      <source src="<?= e(asset($__PREFIX___hero_video)) ?>" type="<?= e($__PREFIX___hero_video_mime) ?>">
-    </video>
-  <?php endif; ?>
-</section>
+<section class="hero" style="background-image:url('<?= e($__PREFIX___hero_image) ?>');"></section>
 <?php endif; ?>
 
 <!-- Top Intro -------------------------------------------------------------- -->
