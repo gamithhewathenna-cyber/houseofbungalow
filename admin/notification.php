@@ -45,6 +45,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $q->execute([(int) ($_POST['id'] ?? 0)]);
                 header('Location: notification.php?tab=messages&saved=1'); exit;
             }
+
+            // '__all__' is a sentinel meaning "no restriction yet - show on
+            // every page" (the default before this was ever configured).
+            // Saving always writes a real, explicit list from here on - even
+            // ticking every box writes that literal list, not the sentinel
+            // again - so unticking everything correctly means "nowhere".
+            if ($action === 'save_ticker_pages') {
+                $checked = array_map('strval', $_POST['pages'] ?? []);
+                save_setting('ticker_pages', implode(',', $checked));
+                header('Location: notification.php?tab=pages&saved=1'); exit;
+            }
         } catch (RuntimeException $ex) {
             $error = $ex->getMessage();
         }
@@ -58,6 +69,12 @@ foreach ($stmt->fetchAll() as $r) {
     $bySkey[$r['skey']] = $r;
 }
 $messages = db()->query("SELECT * FROM blocks WHERE block_type='notification_ticker' ORDER BY sort ASC, id ASC")->fetchAll();
+
+$tickerPages = db()->query('SELECT page_key, page_label FROM seo_meta ORDER BY id')->fetchAll();
+$tickerPagesRaw = setting('ticker_pages', '__all__');
+$tickerPagesChecked = $tickerPagesRaw === '__all__'
+    ? array_column($tickerPages, 'page_key')
+    : array_filter(array_map('trim', explode(',', $tickerPagesRaw)));
 
 function render_ticker_field(array $f): void
 {
@@ -100,6 +117,7 @@ function render_ticker_field(array $f): void
 $tabs = [
     'settings' => 'Ticker Settings',
     'messages' => 'Messages',
+    'pages'    => 'Page Visibility',
 ];
 $activeTab = $_GET['tab'] ?? 'settings';
 if (!isset($tabs[$activeTab])) {
@@ -120,7 +138,7 @@ include __DIR__ . '/layout.php';
 
 <div class="tab-panel settings-group<?= $activeTab === 'settings' ? ' active' : '' ?>" data-tab="settings">
   <h3>Ticker Settings</h3>
-  <p class="group-help">A notification bar shown across the very top of every page, above the header. Turn it on or off, and set its colours here. Add or edit the actual messages under the "Messages" tab.</p>
+  <p class="group-help">A notification bar shown across the very top of every page, above the header. Turn it on or off, and set its colours here. Add or edit the actual messages under the "Messages" tab, and choose which pages it shows on under "Page Visibility".</p>
   <form method="post">
     <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
     <input type="hidden" name="action" value="save_section">
@@ -196,6 +214,24 @@ include __DIR__ . '/layout.php';
     <div class="dj-admin-actions">
       <button class="btn btn-sm">Add Message</button>
     </div>
+  </form>
+</div>
+
+<div class="tab-panel settings-group<?= $activeTab === 'pages' ? ' active' : '' ?>" data-tab="pages">
+  <h3>Page Visibility</h3>
+  <p class="group-help">Tick which pages the notification ticker should appear on. Untick a page to hide the ticker there without turning it off everywhere else.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+    <input type="hidden" name="action" value="save_ticker_pages">
+    <div class="visibility-list">
+      <?php foreach ($tickerPages as $p): ?>
+        <label class="visibility-row">
+          <input type="checkbox" name="pages[]" value="<?= e($p['page_key']) ?>"<?= in_array($p['page_key'], $tickerPagesChecked, true) ? ' checked' : '' ?>>
+          <?= e($p['page_label']) ?>
+        </label>
+      <?php endforeach; ?>
+    </div>
+    <div class="form-actions"><button class="btn">Save Page Visibility</button></div>
   </form>
 </div>
 

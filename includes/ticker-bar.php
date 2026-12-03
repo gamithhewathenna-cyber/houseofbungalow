@@ -1,11 +1,19 @@
 <?php
 /**
  * Sitewide notification ticker (admin > Notification Ticker). Shown at
- * the very top of every page, above the header, when enabled. Visitors
- * can close it with the X - that choice is remembered per browser until
- * the message content changes, at which point it shows again.
+ * the top of every page it's ticked on for (admin > Notification Ticker
+ * > Page Visibility), above the header, when enabled. Visitors can close
+ * it with the X - that choice is remembered per browser until the
+ * message content changes, at which point it shows again.
+ *
+ * $__seo_page_key is already set by includes/header.php before this file
+ * is included, so it's available here without recomputing it.
  */
-$__ticker_messages = setting('ticker_enabled', '0') === '1' ? blocks('notification_ticker') : [];
+$__ticker_pages_raw = setting('ticker_pages', '__all__');
+$__ticker_page_ok = $__ticker_pages_raw === '__all__'
+    || in_array($__seo_page_key ?? '', array_filter(array_map('trim', explode(',', $__ticker_pages_raw))), true);
+
+$__ticker_messages = ($__ticker_page_ok && setting('ticker_enabled', '0') === '1') ? blocks('notification_ticker') : [];
 if ($__ticker_messages):
     $__ticker_bg      = setting('ticker_bg_color', '#620E15');
     $__ticker_fg      = setting('ticker_text_color', '#FFFFFF');
