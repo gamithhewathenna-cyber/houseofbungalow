@@ -368,6 +368,13 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 /* Centered section shell (used by several blocks)                    */
 /* ------------------------------------------------------------------ */
 .section{padding:60px 0;text-align:center;}
+
+/* Join Our Newsletter page - Klaviyo embedded form, centered mid-page */
+.nl-embed-wrap{max-width:520px;margin:0 auto;}
+.nl-embed-image{width:100%;max-width:360px;border-radius:16px;display:block;margin:0 auto 36px;}
+.nl-embed-form{display:flex;justify-content:center;}
+
+
 .section h2{
   font-family:var(--serif);
   font-weight:500;

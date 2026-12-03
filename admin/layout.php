@@ -34,6 +34,7 @@ $mainNav = [
     ['href' => 'contact.php',     'label' => 'Contact',            'icon' => 'pin',   'area' => 'content'],
     ['href' => 'careers.php',     'label' => 'Join Our Team',      'icon' => 'briefcase', 'area' => 'content'],
     ['href' => 'press.php',       'label' => 'Press & Media',      'icon' => 'pin',   'area' => 'content'],
+    ['href' => 'newsletter.php',  'label' => 'Join Our Newsletter', 'icon' => 'mail',  'area' => 'content'],
     ['href' => 'privacy.php',     'label' => 'Privacy & Terms',    'icon' => 'question', 'area' => 'content'],
     ['href' => 'seo.php',         'label' => 'SEO',                'icon' => 'search', 'area' => 'content'],
 ];

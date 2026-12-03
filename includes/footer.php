@@ -1,7 +1,6 @@
 <?php
 $footer_nav = blocks('footer_nav');
 $brands     = blocks('brand');
-$msg        = $_GET['sub'] ?? '';
 ?>
 <footer class="site-footer reveal">
   <div class="container">
@@ -54,19 +53,9 @@ $msg        = $_GET['sub'] ?? '';
     <h3 class="newsletter-heading"><?= e(setting('newsletter_heading')) ?></h3>
     <p class="newsletter-sub"><?= e(setting('newsletter_sub')) ?></p>
 
-    <form class="newsletter-form" method="post" action="<?= e(url('subscribe.php')) ?>">
-      <div class="row">
-        <input type="email" name="email" placeholder="Enter your email" required>
-        <button type="submit" class="btn-maroon"><?= e(setting('newsletter_btn')) ?></button>
-      </div>
-      <?php if ($msg === 'ok'): ?>
-        <p class="form-msg ok">Thank you - you're on the list.</p>
-      <?php elseif ($msg === 'dupe'): ?>
-        <p class="form-msg ok">You're already subscribed.</p>
-      <?php elseif ($msg === 'err'): ?>
-        <p class="form-msg err">Please enter a valid email address.</p>
-      <?php endif; ?>
-    </form>
+    <div class="newsletter-form">
+      <a class="btn-maroon" href="<?= e(url('newsletter.php')) ?>"><?= e(setting('newsletter_btn', 'JOIN OUR NEWSLETTER')) ?></a>
+    </div>
 
     <hr class="footer-divider">
     <p class="copyright"><?= e(setting('copyright')) ?></p>
