@@ -9,7 +9,7 @@
 # the web server or this file.
 # =====================================================================
 RewriteEngine On
-RewriteRule ^(config|includes)($|/) - [F,L]
+RewriteRule ^(config|includes|templates)($|/) - [F,L]
 
 # Sensitive file types, wherever they appear - SQL dumps, env/credential
 # files, editor backups. These extensions aren't routed through the PHP

@@ -48,10 +48,23 @@ $leadNav = [
 ];
 $systemNav = [
     ['href' => 'section.php?s=website', 'label' => 'Website Settings', 'icon' => 'gear', 'area' => 'admin'],
+    ['href' => 'pagetemplates.php',     'label' => 'Page Templates',   'icon' => 'grid', 'area' => 'admin'],
     ['href' => 'users.php',             'label' => 'Admin Users',      'icon' => 'users', 'area' => 'admin'],
     ['href' => 'activity.php',          'label' => 'Activity Log',     'icon' => 'calendar', 'area' => 'admin'],
     ['href' => 'account.php',           'label' => 'Account',          'icon' => 'user', 'area' => null],
 ];
+
+// Pages created from a template (admin > Page Templates) - up to 2, each
+// with its own page_key.php + admin/page_key.php. Appended to the main
+// content nav here so they show up without hand-editing this file.
+try {
+    $customPages = db()->query('SELECT page_key, label FROM custom_pages ORDER BY created_at ASC')->fetchAll();
+    foreach ($customPages as $cp) {
+        $mainNav[] = ['href' => $cp['page_key'] . '.php', 'label' => $cp['label'], 'icon' => 'calendar', 'area' => 'content'];
+    }
+} catch (Throwable $e) {
+    // custom_pages table may not exist yet (migration not run) - skip quietly.
+}
 $mainNav = array_values(array_filter($mainNav, fn($item) => $item['area'] === null || admin_can($item['area'])));
 $leadNav = array_values(array_filter($leadNav, fn($item) => $item['area'] === null || admin_can($item['area'])));
 $systemNav = array_values(array_filter($systemNav, fn($item) => $item['area'] === null || admin_can($item['area'])));
