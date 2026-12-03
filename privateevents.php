@@ -34,9 +34,12 @@ $cards = blocks('pe_event_card');
     <p><?= enl(setting('pe_p1')) ?></p>
     <p><?= enl(setting('pe_p2')) ?></p>
     <p><?= enl(setting('pe_p3')) ?></p>
-    <div class="btn-wrap">
+    <div class="btn-wrap btn-wrap-row">
       <?php if (setting('pe_btn_label')): ?>
         <a class="link-underline js-enquiry-popup-trigger" href="#"><?= e(setting('pe_btn_label')) ?></a>
+      <?php endif; ?>
+      <?php if (setting('pe_guide_pdf')): ?>
+        <a class="link-underline" href="<?= e(asset(setting('pe_guide_pdf'))) ?>" target="_blank" rel="noopener" download><?= e(setting('pe_guide_btn_label', 'DOWNLOAD EVENTS GUIDE')) ?></a>
       <?php endif; ?>
     </div>
   </div>

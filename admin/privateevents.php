@@ -5,7 +5,7 @@ require_once __DIR__ . '/helpers.php';
 
 $fieldGroups = [
     'herovideo' => ['pe_hero_video'],
-    'intro'     => ['pe_heading', 'pe_subheading', 'pe_lede', 'pe_p1', 'pe_p2', 'pe_p3', 'pe_btn_label'],
+    'intro'     => ['pe_heading', 'pe_subheading', 'pe_lede', 'pe_p1', 'pe_p2', 'pe_p3', 'pe_btn_label', 'pe_guide_btn_label', 'pe_guide_pdf'],
     'final'     => ['pe_final_heading', 'pe_final_p1', 'pe_final_btn_label'],
     'emails'    => ['pe_enquiry_to_email', 'pe_enquiry_cc_email', 'pe_enquiry_thankyou_subject', 'pe_enquiry_thankyou_message'],
     'klaviyo'   => ['klaviyo_private_api_key', 'klaviyo_list_id'],
@@ -94,6 +94,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             }
                         } elseif ($type === 'video') {
                             $uploaded = handle_video_upload('file_' . $key);
+                            if ($uploaded !== null) {
+                                save_setting($key, $uploaded);
+                            } elseif (isset($_POST['remove_' . $key])) {
+                                save_setting($key, '');
+                            }
+                        } elseif ($type === 'pdf') {
+                            $uploaded = handle_document_upload('file_' . $key);
                             if ($uploaded !== null) {
                                 save_setting($key, $uploaded);
                             } elseif (isset($_POST['remove_' . $key])) {
@@ -194,6 +201,17 @@ function render_pe_field(array $f): void
           <?php endif; ?>
           <input type="file" name="file_<?= e($key) ?>" accept="video/mp4,video/webm,video/quicktime">
           <span class="help"><strong>MP4 (H.264) recommended</strong> - WEBM will not play in Safari. Ideally 1280×720 (720p), short and compressed (max 60&nbsp;MB) so it loads quickly. Leave empty to keep the current video.</span>
+        <?php elseif ($type === 'pdf'): ?>
+          <?php if ($val): ?>
+            <div class="thumb-preview">
+              <a href="<?= e(asset($val)) ?>" target="_blank" rel="noopener">View current PDF</a>
+            </div>
+            <span class="help" style="display:block;margin:6px 0;">
+              <input type="checkbox" name="remove_<?= e($key) ?>" value="1"> Remove this PDF (hides the button on the live page)
+            </span>
+          <?php endif; ?>
+          <input type="file" name="file_<?= e($key) ?>" accept="application/pdf">
+          <span class="help">Upload a PDF (max 15&nbsp;MB). Leave empty to keep the current file.</span>
         <?php else: ?>
           <input type="text" name="<?= e($key) ?>" value="<?= e($val) ?>">
         <?php endif; ?>
@@ -222,7 +240,10 @@ include __DIR__ . '/layout.php';
       <p class="group-help">Controls what happens when someone submits the ENQUIRE popup form. No email server setup needed - this sends straight from the website. Leave "Send enquiries to" empty to only save enquiries here in the admin (under "Enquiries") without emailing anyone.</p>
     <?php endif; ?>
     <?php if ($group === 'intro' || $group === 'final'): ?>
-      <p class="group-help">The button below now opens the enquiry popup form instead of linking anywhere, so there's no URL field to set.</p>
+      <p class="group-help">The main button (<?= e($group === 'intro' ? $bySkey['pe_btn_label']['label'] ?? 'Button label' : $bySkey['pe_final_btn_label']['label'] ?? 'Button label') ?>) opens the enquiry popup form instead of linking anywhere, so there's no URL field to set.</p>
+    <?php endif; ?>
+    <?php if ($group === 'intro'): ?>
+      <p class="group-help">The second button next to it ("Events Guide" fields below) is a real download link - upload a PDF and it appears automatically; remove the PDF to hide that button again.</p>
     <?php endif; ?>
     <?php if ($group === 'klaviyo'): ?>
       <p class="group-help">This connects every form on the site to Klaviyo - each submission (Private Events enquiry, VIP Bottle Service, Join Our Team application, Press enquiry) creates/updates a Klaviyo profile and a <strong>"Website Enquiry Submitted"</strong> event (with a <code>Form Name</code> property so you can tell them apart), while the footer newsletter signup fires its own <strong>"Newsletter Signup"</strong> event. All five also subscribe the person to the List below, if one is set.</p>
