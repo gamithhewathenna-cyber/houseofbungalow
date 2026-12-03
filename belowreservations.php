@@ -28,14 +28,14 @@ $br_hero_video_mime = ['mp4' => 'video/mp4', 'webm' => 'video/webm', 'mov' => 'v
 </section>
 <?php endif; ?>
 
-<!-- Reservations heading + widget (same OpenTable embed as the Below page, centered) -->
+<!-- Reservations heading + booking button -->
 <?php if (section_visible('br_widget')): ?>
 <section class="section reveal">
   <div class="container">
     <h2><?= e(setting('br_section_heading', 'Below Reservations')) ?></h2>
-    <?php if (setting('below_opentable_embed')): ?>
-      <div class="opentable-center"><?= setting('below_opentable_embed') ?></div>
-    <?php endif; ?>
+    <div class="btn-wrap">
+      <a class="link-underline" href="<?= e(url(setting('br_widget_btn_url', setting('social_instagram', '#')))) ?>" target="_blank" rel="noopener"><?= e(setting('br_widget_btn_label', 'DM TO BOOK')) ?></a>
+    </div>
   </div>
 </section>
 <?php endif; ?>
