@@ -165,11 +165,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <?php if (page_visible('dinnerparty')): ?><a href="<?= e(url('dinnerparty.php')) ?>">DINNER PARTY</a><?php endif; ?>
     <?php if (page_visible('privateevents')): ?><a href="<?= e(url('privateevents.php')) ?>">PRIVATE EVENTS</a><?php endif; ?>
     <?php if (page_visible('cafe')): ?><a href="<?= e(url('cafe.php')) ?>">CAFÉ</a><?php endif; ?>
-    <?php if (page_visible('faq')): ?><a href="<?= e(url('faq.php')) ?>">FAQs</a><?php endif; ?>
     <?php
     // Pages created from a template (admin > Page Templates) - shown here
-    // automatically, same as every other page, so nothing needs to be
-    // hand-edited in this file when one is created.
+    // automatically, before FAQs, so nothing needs to be hand-edited in
+    // this file when one is created.
     try {
         foreach (db()->query('SELECT page_key, label FROM custom_pages ORDER BY created_at ASC')->fetchAll() as $__cp) {
             if (!page_visible($__cp['page_key'])) continue;
@@ -179,6 +178,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         // custom_pages table may not exist yet (migration not run) - skip quietly.
     }
     ?>
+    <?php if (page_visible('faq')): ?><a href="<?= e(url('faq.php')) ?>">FAQs</a><?php endif; ?>
   </div>
 </nav>
 
