@@ -18,6 +18,15 @@ foreach ($__PREFIX___sitting_cats as $__cat) {
     $__PREFIX___sitting_addons[$__cat['id']] = blocks('__PREFIX___sitting_addon_' . $__cat['id']);
 }
 
+// Which sitting tab opens by default (admin > __LABEL__ > Sittings &
+// Dishes > "Default" column) - falls back to the first sitting if none
+// is set, or if the saved default was since deleted.
+$__PREFIX___default_cat = (int) setting('__PREFIX___menu_default_cat');
+$__PREFIX___default_cat_found = false;
+foreach ($__PREFIX___sitting_cats as $__dc) {
+    if ((int) $__dc['id'] === $__PREFIX___default_cat) { $__PREFIX___default_cat_found = true; break; }
+}
+
 /**
  * Renders one sitting's dish list, using each row's type (set via admin
  * > __LABEL__ > Dishes & Additions > Type column): a page title +
@@ -95,7 +104,7 @@ function render___PREFIX___sitting_items(array $items): void
  * always stay fixed at the top).
  */
 $__PREFIX___sections = [
-    '__PREFIX___menu' => function () use ($__PREFIX___sitting_cats, $__PREFIX___sitting_items, $__PREFIX___sitting_addons): void {
+    '__PREFIX___menu' => function () use ($__PREFIX___sitting_cats, $__PREFIX___sitting_items, $__PREFIX___sitting_addons, $__PREFIX___default_cat, $__PREFIX___default_cat_found): void {
         if (!section_visible('__PREFIX___menu') || !$__PREFIX___sitting_cats) return;
         ?>
 <section class="menu-dark menu-light reveal">
@@ -104,8 +113,10 @@ $__PREFIX___sections = [
     <?php if (setting('__PREFIX___menu_lede')): ?><p class="menu-dark-lede"><?= enl(setting('__PREFIX___menu_lede')) ?></p><?php endif; ?>
 
     <div class="menu-dark-tabs event-sitting-tabs">
-      <?php foreach ($__PREFIX___sitting_cats as $i => $cat): ?>
-        <button type="button" class="menu-dark-tab-btn event-sitting-tab-btn<?= $i === 0 ? ' active' : '' ?>" data-sitting-tab="<?= (int) $cat['id'] ?>">
+      <?php foreach ($__PREFIX___sitting_cats as $i => $cat):
+        $__isActiveTab = $__PREFIX___default_cat_found ? ((int) $cat['id'] === $__PREFIX___default_cat) : ($i === 0);
+      ?>
+        <button type="button" class="menu-dark-tab-btn event-sitting-tab-btn<?= $__isActiveTab ? ' active' : '' ?>" data-sitting-tab="<?= (int) $cat['id'] ?>">
           <span class="event-sitting-tab-label"><?= e($cat['title']) ?></span>
           <?php if ($cat['subtitle']): ?><span class="event-sitting-tab-price">$<?= e($cat['subtitle']) ?> PP</span><?php endif; ?>
         </button>
@@ -113,8 +124,10 @@ $__PREFIX___sections = [
     </div>
 
     <div class="menu-dark-panel-wrap">
-      <?php foreach ($__PREFIX___sitting_cats as $i => $cat): $catId = (int) $cat['id']; ?>
-        <div class="menu-dark-panel<?= $i === 0 ? ' active' : '' ?>" data-sitting-panel="<?= $catId ?>">
+      <?php foreach ($__PREFIX___sitting_cats as $i => $cat): $catId = (int) $cat['id'];
+        $__isActivePanel = $__PREFIX___default_cat_found ? ($catId === $__PREFIX___default_cat) : ($i === 0);
+      ?>
+        <div class="menu-dark-panel<?= $__isActivePanel ? ' active' : '' ?>" data-sitting-panel="<?= $catId ?>">
           <?php if ($cat['subtitle']): ?><p class="event-sitting-price">$<?= e($cat['subtitle']) ?> per person</p><?php endif; ?>
           <?php if ($cat['body']): ?><p class="event-sitting-note"><?= e($cat['body']) ?></p><?php endif; ?>
 
@@ -142,9 +155,10 @@ $__PREFIX___sections = [
           <div class="btn-wrap">
             <a class="link-underline" href="<?= e(url($cat['link_url'] ?: setting('__PREFIX___menu_btn_url', 'reserve.php'))) ?>"><?= e($cat['link_url2'] ?: ('BOOK ' . strtoupper($cat['title']))) ?></a>
           </div>
-          <?php if (setting('__PREFIX___menu_pdf')): ?>
+          <?php $__catPdf = $cat['image'] ?: setting('__PREFIX___menu_pdf'); ?>
+          <?php if ($__catPdf): ?>
             <div class="btn-wrap">
-              <a class="link-underline" href="<?= e(asset(setting('__PREFIX___menu_pdf'))) ?>" target="_blank" rel="noopener" download>DOWNLOAD MENU</a>
+              <a class="link-underline" href="<?= e(asset($__catPdf)) ?>" target="_blank" rel="noopener" download>DOWNLOAD MENU</a>
             </div>
           <?php endif; ?>
         </div>

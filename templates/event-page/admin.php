@@ -87,19 +87,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // ---- Sitting categories ----
             if ($action === 'save_sitting_categories') {
+                save_setting('__PREFIX___menu_default_cat', trim((string) ($_POST['default_cat'] ?? '')));
                 foreach (($_POST['cat_title'] ?? []) as $id => $title) {
                     $id = (int) $id;
-                    $q = db()->prepare('UPDATE blocks SET title=?, subtitle=?, body=?, link_url=?, link_url2=?, sort=? WHERE id=? AND block_type=?');
-                    $q->execute([
-                        trim($title),
-                        trim($_POST['cat_price'][$id] ?? ''),
-                        trim($_POST['cat_note'][$id] ?? ''),
-                        trim($_POST['cat_btn_url'][$id] ?? ''),
-                        trim($_POST['cat_btn_label'][$id] ?? ''),
-                        (int) ($_POST['cat_sort'][$id] ?? 0),
-                        $id,
-                        $catType,
-                    ]);
+                    $pdf = handle_document_upload('file_pdf_' . $id);
+                    if ($pdf === null && isset($_POST['remove_pdf_' . $id])) {
+                        $pdf = '';
+                    }
+                    if ($pdf !== null) {
+                        $q = db()->prepare('UPDATE blocks SET title=?, subtitle=?, body=?, link_url=?, link_url2=?, sort=?, image=? WHERE id=? AND block_type=?');
+                        $q->execute([
+                            trim($title),
+                            trim($_POST['cat_price'][$id] ?? ''),
+                            trim($_POST['cat_note'][$id] ?? ''),
+                            trim($_POST['cat_btn_url'][$id] ?? ''),
+                            trim($_POST['cat_btn_label'][$id] ?? ''),
+                            (int) ($_POST['cat_sort'][$id] ?? 0),
+                            $pdf,
+                            $id,
+                            $catType,
+                        ]);
+                    } else {
+                        $q = db()->prepare('UPDATE blocks SET title=?, subtitle=?, body=?, link_url=?, link_url2=?, sort=? WHERE id=? AND block_type=?');
+                        $q->execute([
+                            trim($title),
+                            trim($_POST['cat_price'][$id] ?? ''),
+                            trim($_POST['cat_note'][$id] ?? ''),
+                            trim($_POST['cat_btn_url'][$id] ?? ''),
+                            trim($_POST['cat_btn_label'][$id] ?? ''),
+                            (int) ($_POST['cat_sort'][$id] ?? 0),
+                            $id,
+                            $catType,
+                        ]);
+                    }
                 }
                 header('Location: __PAGEKEY__.php?tab=dishes&saved=1'); exit;
             }
@@ -283,12 +303,13 @@ include __DIR__ . '/layout.php';
 
 <div class="tab-panel settings-group<?= $activeTab === 'dishes' ? ' active' : '' ?>" data-tab="dishes">
   <h3>Sittings</h3>
-  <p class="group-help">Each sitting becomes its own tab on the live page (e.g. "5:30 PM Sitting"). Price is just the number - it's shown on the tab as "$120 PP" and above the dishes as "$120 per person" automatically. "Note" is the short line under the price (e.g. "Glass of champagne included"). Leave "Book button label/link" empty to fall back to the Set Menu Settings tab's booking link and an automatic "BOOK [sitting name]" label.</p>
-  <form method="post">
+  <p class="group-help">Each sitting becomes its own tab on the live page (e.g. "5:30 PM Sitting"). Price is just the number - it's shown on the tab as "$120 PP" and above the dishes as "$120 per person" automatically. "Note" is the short line under the price (e.g. "Glass of champagne included"). Leave "Book button label/link" empty to fall back to the Set Menu Settings tab's booking link and an automatic "BOOK [sitting name]" label. Each sitting can have its own "Download Menu" PDF - if left empty it falls back to the shared PDF set in Set Menu Settings. "Default" picks which tab is open when a visitor first lands on the page.</p>
+  <?php $defaultCatId = (int) setting('__PREFIX___menu_default_cat'); ?>
+  <form method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
     <input type="hidden" name="action" value="save_sitting_categories">
     <table>
-      <tr><th>Sitting Name</th><th style="width:90px;">Price ($)</th><th>Note</th><th>Book Button Label</th><th>Book Link</th><th style="width:70px;">Order</th><th style="width:90px;"></th></tr>
+      <tr><th>Sitting Name</th><th style="width:90px;">Price ($)</th><th>Note</th><th>Book Button Label</th><th>Book Link</th><th style="width:160px;">Menu PDF</th><th style="width:60px;">Default</th><th style="width:70px;">Order</th><th style="width:90px;"></th></tr>
       <?php foreach ($sittingCats as $cat): ?>
         <tr>
           <td><input type="text" name="cat_title[<?= $cat['id'] ?>]" value="<?= e($cat['title']) ?>"></td>
@@ -296,6 +317,14 @@ include __DIR__ . '/layout.php';
           <td><input type="text" name="cat_note[<?= $cat['id'] ?>]" value="<?= e($cat['body']) ?>"></td>
           <td><input type="text" name="cat_btn_label[<?= $cat['id'] ?>]" value="<?= e($cat['link_url2']) ?>" placeholder="BOOK <?= e(strtoupper($cat['title'])) ?>"></td>
           <td><input type="text" name="cat_btn_url[<?= $cat['id'] ?>]" value="<?= e($cat['link_url']) ?>" placeholder="reserve.php"></td>
+          <td>
+            <?php if ($cat['image']): ?>
+              <div><a href="<?= e(asset($cat['image'])) ?>" target="_blank" rel="noopener">View PDF</a></div>
+              <label style="display:block;font-size:11px;font-weight:400;"><input type="checkbox" name="remove_pdf_<?= $cat['id'] ?>" value="1"> Remove</label>
+            <?php endif; ?>
+            <input type="file" name="file_pdf_<?= $cat['id'] ?>" accept="application/pdf" style="max-width:150px;">
+          </td>
+          <td style="text-align:center;"><input type="radio" name="default_cat" value="<?= $cat['id'] ?>"<?= $defaultCatId === (int) $cat['id'] ? ' checked' : '' ?>></td>
           <td><input type="text" name="cat_sort[<?= $cat['id'] ?>]" value="<?= (int) $cat['sort'] ?>"></td>
           <td><button form="delsittingcat<?= $cat['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this sitting and ALL its dishes/additions? This cannot be undone.')">Delete</button></td>
         </tr>
