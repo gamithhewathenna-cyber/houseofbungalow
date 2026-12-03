@@ -71,6 +71,24 @@ function reserved_page_keys(): array
 }
 
 /**
+ * True only if $pageKey's page file on disk is unmistakably debris left
+ * behind by THIS template system (e.g. a server permissions hiccup made
+ * an earlier delete's unlink() silently fail) - never true for a real,
+ * hand-built site page, which could never contain this exact generated
+ * function name. Used to safely auto-clean a name before reusing it,
+ * without any risk of touching a real page by mistake.
+ */
+function event_page_remnant_exists(string $pageKey): bool
+{
+    $pageFile = APP_ROOT . '/' . $pageKey . '.php';
+    if (!is_file($pageFile)) {
+        return false;
+    }
+    $contents = file_get_contents($pageFile);
+    return $contents !== false && strpos($contents, 'function render_' . $pageKey . '_sitting_items') !== false;
+}
+
+/**
  * Writes the two new PHP files, seeds its settings + seo_meta rows, and
  * registers it in custom_pages. Returns true on success, or an error
  * string. Rolls back any file it already wrote if a later step fails.
@@ -162,9 +180,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $pageKey = substr(strtolower(preg_replace('/[^a-z0-9]/', '', $label)), 0, 40);
                         if (strlen($pageKey) < 2) {
                             $error = 'That name needs at least 2 letters or numbers in it.';
-                        } elseif (in_array($pageKey, reserved_page_keys(), true)) {
-                            $error = '"' . $label . '" is too close to an existing page name on this site - try something more specific.';
                         } else {
+                            // Self-heal: if an earlier delete of this exact
+                            // page left debris behind (e.g. a server
+                            // permissions hiccup during unlink), and it
+                            // isn't a currently active custom page, clear
+                            // the leftovers now so the name is free again.
+                            $activeStmt = db()->prepare('SELECT 1 FROM custom_pages WHERE page_key = ?');
+                            $activeStmt->execute([$pageKey]);
+                            if (!$activeStmt->fetchColumn() && event_page_remnant_exists($pageKey)) {
+                                delete_custom_page($pageKey);
+                            }
+                        }
+                        if (strlen($pageKey) >= 2 && in_array($pageKey, reserved_page_keys(), true)) {
+                            $error = '"' . $label . '" is too close to an existing page name on this site - try something more specific.';
+                        } elseif (strlen($pageKey) >= 2) {
                             $existsStmt = db()->prepare('SELECT 1 FROM custom_pages WHERE page_key = ?');
                             $existsStmt->execute([$pageKey]);
                             if ($existsStmt->fetchColumn()) {
