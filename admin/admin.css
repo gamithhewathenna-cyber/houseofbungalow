@@ -62,6 +62,7 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 }
 .panel textarea{min-height:90px;resize:vertical;line-height:1.5;}
 .login-card input:focus,.panel input:focus,.panel textarea:focus,.panel select:focus{outline:2px solid rgba(98,14,21,.25);border-color:var(--maroon);}
+.login-card input::selection,.panel input::selection,.panel textarea::selection,.panel select::selection,.menu-items-table input::selection,.menu-items-table textarea::selection{background:var(--maroon);color:#fff;}
 .hint{margin-top:16px;font-size:11px;color:#9a9089;text-align:center;line-height:1.6;}
 
 .btn{display:inline-block;background:var(--maroon);color:#fff;border:0;padding:11px 20px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;letter-spacing:.3px;}
