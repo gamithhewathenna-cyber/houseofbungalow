@@ -228,6 +228,40 @@ function section_order(string $pageKey, array $defaultOrder): array
 }
 
 /**
+ * Every link that can appear in the main site menu (the slide-out menu
+ * opened by the header's hamburger button), in the built-in default
+ * order - each page's own visibility toggle (page_visible) still
+ * decides whether it actually shows. "Home" isn't included here since
+ * it always stays fixed first. Pages created from a template (admin >
+ * Page Templates) are appended automatically in the order they were
+ * created, right before FAQs, so a newly created page is always
+ * included here with no code change - admins then reorder it from
+ * admin > Website Settings > Main Menu Line Up.
+ */
+function main_nav_items(): array
+{
+    $items = [
+        ['key' => 'restaurant',    'label' => 'RESTAURANT & MENUS', 'url' => 'restaurant.php'],
+        ['key' => 'below',         'label' => 'BELOW',              'url' => 'below.php'],
+        ['key' => 'whatson',       'label' => "WHAT'S ON",          'url' => 'whatson.php'],
+        ['key' => 'expresslunch',  'label' => 'EXPRESS LUNCH',      'url' => 'expresslunch.php'],
+        ['key' => 'brunch',        'label' => 'BOTTOMLESS BRUNCH',  'url' => 'brunch.php'],
+        ['key' => 'dinnerparty',   'label' => 'DINNER PARTY',       'url' => 'dinnerparty.php'],
+        ['key' => 'privateevents', 'label' => 'PRIVATE EVENTS',     'url' => 'privateevents.php'],
+        ['key' => 'cafe',          'label' => 'CAFÉ',               'url' => 'cafe.php'],
+    ];
+    try {
+        foreach (db()->query('SELECT page_key, label FROM custom_pages ORDER BY created_at ASC')->fetchAll() as $cp) {
+            $items[] = ['key' => $cp['page_key'], 'label' => strtoupper($cp['label']), 'url' => $cp['page_key'] . '.php'];
+        }
+    } catch (Throwable $e) {
+        // custom_pages table may not exist yet (migration not run) - skip quietly.
+    }
+    $items[] = ['key' => 'faq', 'label' => 'FAQs', 'url' => 'faq.php'];
+    return $items;
+}
+
+/**
  * Fetch active blocks of a given type, ordered.
  */
 function blocks(string $type): array

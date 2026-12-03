@@ -23,6 +23,7 @@ $fields = $stmt->fetchAll();
 $website_tab_keys = [
     'Logo Settings'            => 'logos',
     'Colour Theme'             => 'colours',
+    'Main Menu Line Up'        => 'navorder',
     'Search Engine Visibility' => 'seo',
     'Email (SMTP)'             => 'email',
     'Maintenance Mode'         => 'maintenance',
@@ -59,6 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         try {
+            if (array_key_exists('nav_order', $_POST)) {
+                $navDefaultOrder = array_column(main_nav_items(), 'key');
+                $navOrder = array_values(array_intersect(array_filter(array_map('trim', explode(',', $_POST['nav_order']))), $navDefaultOrder));
+                save_setting('main_nav_section_order', implode(',', $navOrder));
+            }
             foreach ($fields as $f) {
                 $key  = $f['skey'];
                 $type = $f['field_type'];
@@ -98,10 +104,15 @@ $website_help = [
 $website_groups = [
     'Logo Settings'            => ['logo_white', 'logo_colour'],
     'Colour Theme'             => ['theme_cream', 'theme_ink', 'theme_ink_soft', 'theme_ink_mute', 'theme_maroon', 'theme_dark'],
+    'Main Menu Line Up'        => [],
     'Search Engine Visibility' => ['seo_visible'],
     'Email (SMTP)'             => ['smtp_enabled', 'smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_username', 'smtp_password', 'smtp_from_name', 'smtp_from_email'],
     'Maintenance Mode'         => ['maintenance_mode'],
 ];
+$navItems = main_nav_items();
+$navByKey = [];
+foreach ($navItems as $__ni) { $navByKey[$__ni['key']] = $__ni; }
+$currentNavOrder = section_order('main_nav', array_column($navItems, 'key'));
 $byKey = [];
 foreach ($fields as $f) {
     $byKey[$f['skey']] = $f;
@@ -153,6 +164,22 @@ foreach ($fields as $f) {
             </label>
           <?php endforeach; ?>
         </div>
+
+      <?php elseif ($groupTitle === 'Main Menu Line Up'): ?>
+        <p class="group-help">Drag items to change the order they appear in the site's main menu. "Home" always stays first. Whether an item shows at all is still controlled by its own page's visibility toggle - this only controls order.</p>
+        <input type="hidden" name="nav_order" id="navOrderInput" value="<?= e(implode(',', $currentNavOrder)) ?>">
+        <ul class="section-order-list" id="navOrderList">
+          <li class="section-order-row" style="opacity:.6;cursor:default;">
+            <span class="drag-handle" style="visibility:hidden;">⠿</span>
+            <span>Home (always first)</span>
+          </li>
+          <?php foreach ($currentNavOrder as $__navKey): if (!isset($navByKey[$__navKey])) continue; ?>
+            <li class="section-order-row" draggable="true" data-key="<?= e($__navKey) ?>">
+              <span class="drag-handle">⠿</span>
+              <span><?= e($navByKey[$__navKey]['label']) ?></span>
+            </li>
+          <?php endforeach; ?>
+        </ul>
 
       <?php elseif ($groupTitle === 'Email (SMTP)'): ?>
         <p class="group-help">Send site emails (enquiries, applications, thank-you replies) through a real mailbox - e.g. a Google Workspace address - instead of the web server's own mail, for much better deliverability. See the field help below for where to find these details in Google Workspace.</p>
@@ -242,6 +269,52 @@ foreach ($fields as $f) {
 </form>
 
 <script>
+(function () {
+  var list = document.getElementById('navOrderList');
+  var input = document.getElementById('navOrderInput');
+  if (!list || !input) return;
+  var dragEl = null;
+  function updateInput() {
+    var keys = Array.prototype.map.call(list.querySelectorAll('.section-order-row[data-key]'), function (r) { return r.dataset.key; });
+    input.value = keys.join(',');
+  }
+  function afterElement(y) {
+    var rows = Array.prototype.slice.call(list.querySelectorAll('.section-order-row[draggable="true"]:not(.dragging)'));
+    return rows.reduce(function (closest, child) {
+      var box = child.getBoundingClientRect();
+      var offset = y - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) {
+        return { offset: offset, element: child };
+      }
+      return closest;
+    }, { offset: -Infinity, element: null }).element;
+  }
+  list.querySelectorAll('.section-order-row[draggable="true"]').forEach(function (row) {
+    row.addEventListener('dragstart', function (e) {
+      dragEl = row;
+      row.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', '');
+    });
+    row.addEventListener('dragend', function () {
+      row.classList.remove('dragging');
+      dragEl = null;
+      updateInput();
+    });
+  });
+  list.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    if (!dragEl) return;
+    var after = afterElement(e.clientY);
+    var fixedHome = list.querySelector('.section-order-row:not([draggable])');
+    if (after == null) {
+      list.appendChild(dragEl);
+    } else if (after === fixedHome) {
+      fixedHome.after(dragEl);
+    } else {
+      list.insertBefore(dragEl, after);
+    }
+  });
+})();
 document.querySelectorAll('.tab-btn').forEach(function (btn) {
   btn.addEventListener('click', function () {
     document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });

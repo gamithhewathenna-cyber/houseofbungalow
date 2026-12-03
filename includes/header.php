@@ -157,28 +157,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <nav class="mobile-menu" id="mobileMenu" aria-hidden="true">
   <div class="mobile-menu-links">
     <a href="<?= e(url('index.php')) ?>">HOME</a>
-    <?php if (page_visible('restaurant')): ?><a href="<?= e(url('restaurant.php')) ?>">RESTAURANT &amp; MENUS</a><?php endif; ?>
-    <?php if (page_visible('below')): ?><a href="<?= e(url('below.php')) ?>">BELOW</a><?php endif; ?>
-    <?php if (page_visible('whatson')): ?><a href="<?= e(url('whatson.php')) ?>">WHAT'S ON</a><?php endif; ?>
-    <?php if (page_visible('expresslunch')): ?><a href="<?= e(url('expresslunch.php')) ?>">EXPRESS LUNCH</a><?php endif; ?>
-    <?php if (page_visible('brunch')): ?><a href="<?= e(url('brunch.php')) ?>">BOTTOMLESS BRUNCH</a><?php endif; ?>
-    <?php if (page_visible('dinnerparty')): ?><a href="<?= e(url('dinnerparty.php')) ?>">DINNER PARTY</a><?php endif; ?>
-    <?php if (page_visible('privateevents')): ?><a href="<?= e(url('privateevents.php')) ?>">PRIVATE EVENTS</a><?php endif; ?>
-    <?php if (page_visible('cafe')): ?><a href="<?= e(url('cafe.php')) ?>">CAFÉ</a><?php endif; ?>
     <?php
-    // Pages created from a template (admin > Page Templates) - shown here
-    // automatically, before FAQs, so nothing needs to be hand-edited in
-    // this file when one is created.
-    try {
-        foreach (db()->query('SELECT page_key, label FROM custom_pages ORDER BY created_at ASC')->fetchAll() as $__cp) {
-            if (!page_visible($__cp['page_key'])) continue;
-            ?><a href="<?= e(url($__cp['page_key'] . '.php')) ?>"><?= e(strtoupper($__cp['label'])) ?></a><?php
-        }
-    } catch (Throwable $e) {
-        // custom_pages table may not exist yet (migration not run) - skip quietly.
+    // Order is admin-configurable (admin > Website Settings > Main Menu
+    // Line Up) - each item's own page-visibility toggle still decides
+    // whether it actually shows.
+    $__navItems = main_nav_items();
+    $__navByKey = [];
+    foreach ($__navItems as $__ni) { $__navByKey[$__ni['key']] = $__ni; }
+    foreach (section_order('main_nav', array_column($__navItems, 'key')) as $__navKey) {
+        if (!isset($__navByKey[$__navKey]) || !page_visible($__navKey)) continue;
+        $__ni = $__navByKey[$__navKey];
+        ?><a href="<?= e(url($__ni['url'])) ?>"><?= e($__ni['label']) ?></a><?php
     }
     ?>
-    <?php if (page_visible('faq')): ?><a href="<?= e(url('faq.php')) ?>">FAQs</a><?php endif; ?>
   </div>
 </nav>
 
