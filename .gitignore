@@ -41,6 +41,15 @@ config/config.php
 /uploads/*
 !/uploads/.htaccess
 
+# --- Pages created live on the server via admin > Page Templates. These
+#     are generated directly on the live filesystem by PHP, outside of
+#     git, so committing a same-named copy here breaks cPanel's git-pull
+#     deploy (it refuses to overwrite the untracked file already on the
+#     server). Add each new custom page's two files here as they're made -
+#     check admin > Page Templates for the current list. ---
+/ewearsve.php
+/admin/ewearsve.php
+
 # --- OS/editor cruft ---
 .DS_Store
 Thumbs.db

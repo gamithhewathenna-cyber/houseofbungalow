@@ -1640,10 +1640,13 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 .event-addon-title{font-family:var(--sans);font-weight:600;font-size:14px;color:var(--ink);margin:0 0 3px;}
 .event-addon-desc{font-family:var(--sans);font-size:12.5px;color:var(--ink-soft);margin:0;}
 
+.hero.hero-has-mobile{background-image:var(--hero-bg-desktop);}
+
 @media (max-width:640px){
   .event-sitting-tabs{gap:10px;}
   .event-sitting-tab-btn{flex-basis:45%;padding:12px 14px;}
   .event-addon-grid{grid-template-columns:1fr;}
+  .hero.hero-has-mobile{background-image:var(--hero-bg-mobile);}
 }
 
 /* ------------------------------------------------------------------ */

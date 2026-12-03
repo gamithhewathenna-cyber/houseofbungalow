@@ -7,6 +7,8 @@ $page_meta_description = setting('__PREFIX___p1');
 include __DIR__ . '/includes/header.php';
 
 $__PREFIX___hero_image = asset(setting('__PREFIX___hero_image', 'assets/img/restaurant.jpg'));
+$__PREFIX___hero_image_mobile_raw = setting('__PREFIX___hero_image_mobile');
+$__PREFIX___hero_image_mobile = $__PREFIX___hero_image_mobile_raw ? asset($__PREFIX___hero_image_mobile_raw) : '';
 
 $__PREFIX___sitting_cats = blocks('__PREFIX___sitting_cat');
 $__PREFIX___sitting_items = [];
@@ -67,7 +69,11 @@ function render___PREFIX___sitting_items(array $items): void
 
 <!-- Hero ------------------------------------------------------------- -->
 <?php if (section_visible('__PREFIX___hero')): ?>
+<?php if ($__PREFIX___hero_image_mobile): ?>
+<section class="hero hero-has-mobile" style="--hero-bg-desktop:url('<?= e($__PREFIX___hero_image) ?>');--hero-bg-mobile:url('<?= e($__PREFIX___hero_image_mobile) ?>');"></section>
+<?php else: ?>
 <section class="hero" style="background-image:url('<?= e($__PREFIX___hero_image) ?>');"></section>
+<?php endif; ?>
 <?php endif; ?>
 
 <!-- Top Intro -------------------------------------------------------------- -->

@@ -18,7 +18,8 @@ const CUSTOM_PAGE_LIMIT = 2;
 function event_page_template_fields(): array
 {
     return [
-        'hero_image'   => ['', 'Hero image', 'image', 1],
+        'hero_image'        => ['', 'Hero image', 'image', 1],
+        'hero_image_mobile' => ['', 'Hero image - mobile (optional, falls back to the image above)', 'image', 1],
 
         'heading'      => ['', 'Top Intro - heading (leave empty to use "[Name] At House Of Bungalow")', 'text', 2],
         'subheading'   => ['Add a short subheading here.', 'Top Intro - subheading', 'text', 3],

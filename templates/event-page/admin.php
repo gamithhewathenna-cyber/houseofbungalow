@@ -4,7 +4,7 @@ require_role('content');
 require_once __DIR__ . '/helpers.php';
 
 $fieldGroups = [
-    'hero'      => ['__PREFIX___hero_image'],
+    'hero'      => ['__PREFIX___hero_image', '__PREFIX___hero_image_mobile'],
     'intro'     => ['__PREFIX___heading', '__PREFIX___subheading', '__PREFIX___lede', '__PREFIX___p1', '__PREFIX___p2', '__PREFIX___p3', '__PREFIX___date', '__PREFIX___btn1_label', '__PREFIX___btn1_url', '__PREFIX___btn2_label', '__PREFIX___btn2_url'],
     'menu'      => ['__PREFIX___menu_heading', '__PREFIX___menu_lede', '__PREFIX___menu_pdf', '__PREFIX___menu_footnote', '__PREFIX___menu_btn_url'],
     'summary'   => ['__PREFIX___summary_heading', '__PREFIX___summary_subheading', '__PREFIX___summary_p1', '__PREFIX___summary_date', '__PREFIX___summary_btn_label', '__PREFIX___summary_btn_url'],

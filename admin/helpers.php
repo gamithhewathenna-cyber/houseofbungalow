@@ -199,6 +199,9 @@ function crop_ratio_for_key(string $key): string
     // Custom pages created from a template (admin > Page Templates) use a
     // per-page prefix (e.g. "christmasday_hero_image") that can't be
     // listed above ahead of time, so fall back by suffix instead.
+    if (substr($key, -18) === '_hero_image_mobile') {
+        return '4:5';
+    }
     if (substr($key, -11) === '_hero_image') {
         return '16:9';
     }
