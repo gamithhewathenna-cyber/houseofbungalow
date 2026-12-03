@@ -980,6 +980,8 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 .menu-dark-panel{display:none;}
 .menu-dark-panel.active{display:block;}
 .menu-dark-download-wrap{text-align:center;margin-top:30px;}
+.menu-dark-panel .btn-wrap{text-align:center;margin-top:28px;}
+.menu-dark-panel .btn-wrap + .btn-wrap{margin-top:14px;}
 
 /* Sub-tabs within a category (one per section heading) - same idea as
    the main category tabs above, one size down */
