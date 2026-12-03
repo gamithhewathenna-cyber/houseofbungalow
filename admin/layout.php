@@ -27,6 +27,7 @@ $mainNav = [
     ['href' => 'brunch.php',      'label' => 'Bottomless Brunch',  'icon' => 'coffee', 'area' => 'content'],
     ['href' => 'dinnerparty.php', 'label' => 'Dinner Party',       'icon' => 'glass', 'area' => 'content'],
     ['href' => 'privateevents.php', 'label' => 'Private Events',  'icon' => 'gift',  'area' => 'content'],
+    ['href' => 'melbournecup.php', 'label' => 'Melbourne Cup',    'icon' => 'glass', 'area' => 'content'],
     ['href' => 'lineup.php',      'label' => "Week's Line-Up",     'icon' => 'calendar', 'area' => 'content'],
     ['href' => 'popup.php',       'label' => 'Popup Booking',      'icon' => 'popup', 'area' => 'content'],
     ['href' => 'notification.php', 'label' => 'Notification Ticker', 'icon' => 'bell', 'area' => 'content'],
