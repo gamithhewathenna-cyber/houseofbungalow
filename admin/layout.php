@@ -27,7 +27,6 @@ $mainNav = [
     ['href' => 'brunch.php',      'label' => 'Bottomless Brunch',  'icon' => 'coffee', 'area' => 'content'],
     ['href' => 'dinnerparty.php', 'label' => 'Dinner Party',       'icon' => 'glass', 'area' => 'content'],
     ['href' => 'privateevents.php', 'label' => 'Private Events',  'icon' => 'gift',  'area' => 'content'],
-    ['href' => 'melbournecup.php', 'label' => 'Melbourne Cup',    'icon' => 'glass', 'area' => 'content'],
     ['href' => 'lineup.php',      'label' => "Week's Line-Up",     'icon' => 'calendar', 'area' => 'content'],
     ['href' => 'popup.php',       'label' => 'Popup Booking',      'icon' => 'popup', 'area' => 'content'],
     ['href' => 'notification.php', 'label' => 'Notification Ticker', 'icon' => 'bell', 'area' => 'content'],
@@ -53,6 +52,13 @@ $systemNav = [
     ['href' => 'activity.php',          'label' => 'Activity Log',     'icon' => 'calendar', 'area' => 'admin'],
     ['href' => 'account.php',           'label' => 'Account',          'icon' => 'user', 'area' => null],
 ];
+
+// Melbourne Cup is currently hidden site-wide (set page_visible = 1 in
+// seo_meta for page_key "melbournecup" to bring both it and this sidebar
+// link back).
+if (page_visible('melbournecup')) {
+    $mainNav[] = ['href' => 'melbournecup.php', 'label' => 'Melbourne Cup', 'icon' => 'glass', 'area' => 'content'];
+}
 
 // Pages created from a template (admin > Page Templates) - up to 2, each
 // with its own page_key.php + admin/page_key.php. Appended to the main
