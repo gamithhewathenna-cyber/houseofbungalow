@@ -164,7 +164,6 @@ function crop_ratio_for_key(string $key): string
         'contact_hero_image'      => '16:9',
         'press_hero_image'        => '16:9',
         'nl_hero_image'            => '16:9',
-        'mcup_hero_image'          => '16:9',
 
         // Split-section images (.split-media, aspect-ratio 3:2)
         'rest_food_image'         => '3:2',
@@ -188,8 +187,6 @@ function crop_ratio_for_key(string $key): string
         'reserve_happyhour_image' => '3:2',
         'reserve_vip_image'       => '3:2',
         'nl_image'                => '3:2',
-        'mcup_rest_image'         => '3:2',
-        'mcup_below_image'        => '3:2',
 
         // Square photos (.trio-item, aspect-ratio 1:1)
         'below_cocktails_image1'  => '1:1',
