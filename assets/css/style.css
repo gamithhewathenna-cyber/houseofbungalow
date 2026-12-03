@@ -1620,7 +1620,11 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 }
 .event-sitting-tab-btn:hover{background:#e3d4bf;color:var(--ink);}
 .event-sitting-tab-btn.active,
-.event-sitting-tab-btn.active:hover{background:var(--maroon);color:#fff;}
+.event-sitting-tab-btn.active:hover,
+.menu-dark.menu-light .event-sitting-tab-btn.active,
+.menu-dark.menu-light .event-sitting-tab-btn.active:hover{background:var(--maroon);color:#fff;}
+.menu-dark.menu-light .event-sitting-tab-btn.active .event-sitting-tab-label,
+.menu-dark.menu-light .event-sitting-tab-btn.active .event-sitting-tab-price{color:#fff;}
 .event-sitting-tab-label{font-weight:700;font-size:15px;letter-spacing:.3px;text-transform:none;}
 .event-sitting-tab-price{font-weight:500;font-size:12px;letter-spacing:.3px;text-transform:none;opacity:.85;}
 
