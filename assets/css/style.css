@@ -1603,6 +1603,44 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 .career-success p{font-family:var(--sans);font-size:16px;color:var(--ink-soft);max-width:520px;margin:0 auto;}
 
 /* ------------------------------------------------------------------ */
+/* Event Page template (admin > Page Templates) - "sittings" set menu  */
+/* ------------------------------------------------------------------ */
+.event-sitting-tabs{
+  border-bottom:0;gap:14px;max-width:700px;
+}
+.event-sitting-tab-btn{
+  flex:1 1 220px;max-width:300px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:#ede1d2;color:var(--ink);
+  border:0;border-radius:10px;padding:16px 20px;
+  font-family:var(--sans);cursor:pointer;
+  transition:background-color .2s ease,color .2s ease;
+}
+.event-sitting-tab-btn:hover{background:#e3d4bf;color:var(--ink);}
+.event-sitting-tab-btn.active,
+.event-sitting-tab-btn.active:hover{background:var(--maroon);color:#fff;}
+.event-sitting-tab-label{font-weight:700;font-size:15px;letter-spacing:.3px;text-transform:none;}
+.event-sitting-tab-price{font-weight:500;font-size:12px;letter-spacing:.3px;text-transform:none;opacity:.85;}
+
+.event-sitting-price{font-family:var(--serif);font-weight:600;font-size:26px;color:var(--ink);text-align:center;margin:0 0 4px;}
+.event-sitting-note{font-family:var(--sans);font-size:13px;color:var(--ink-soft);text-align:center;margin:0 0 20px;}
+.event-sitting-divider{border:0;border-top:1px solid #e0d3c4;margin:26px 0;}
+.event-dish{text-align:center;margin:0 0 22px;}
+.event-dish:last-child{margin-bottom:0;}
+.event-dish-name{font-family:var(--serif);font-weight:500;font-size:19px;color:var(--ink);margin:0 0 4px;}
+.event-dish-desc{font-family:var(--sans);font-size:13px;color:var(--ink-soft);margin:0;}
+
+.event-addon-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;max-width:700px;margin:0 auto;text-align:left;}
+.event-addon-title{font-family:var(--sans);font-weight:600;font-size:14px;color:var(--ink);margin:0 0 3px;}
+.event-addon-desc{font-family:var(--sans);font-size:12.5px;color:var(--ink-soft);margin:0;}
+
+@media (max-width:640px){
+  .event-sitting-tabs{gap:10px;}
+  .event-sitting-tab-btn{flex-basis:45%;padding:12px 14px;}
+  .event-addon-grid{grid-template-columns:1fr;}
+}
+
+/* ------------------------------------------------------------------ */
 /* Responsive                                                         */
 /* ------------------------------------------------------------------ */
 @media (max-width:1450px){

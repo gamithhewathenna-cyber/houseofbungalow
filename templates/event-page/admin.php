@@ -6,25 +6,19 @@ require_once __DIR__ . '/helpers.php';
 $fieldGroups = [
     'herovideo' => ['__PREFIX___hero_video'],
     'intro'     => ['__PREFIX___heading', '__PREFIX___subheading', '__PREFIX___lede', '__PREFIX___p1', '__PREFIX___p2', '__PREFIX___p3', '__PREFIX___date', '__PREFIX___btn1_label', '__PREFIX___btn1_url', '__PREFIX___btn2_label', '__PREFIX___btn2_url'],
-    'rest'      => ['__PREFIX___rest_image', '__PREFIX___rest_eyebrow', '__PREFIX___rest_heading', '__PREFIX___rest_subheading', '__PREFIX___rest_lede', '__PREFIX___rest_p1', '__PREFIX___rest_p2', '__PREFIX___rest_date', '__PREFIX___rest_price_eyebrow', '__PREFIX___rest_price', '__PREFIX___rest_price_note', '__PREFIX___rest_expander1_label', '__PREFIX___rest_expander2_label', '__PREFIX___rest_btn_label', '__PREFIX___rest_btn_url'],
-    'bev'       => ['__PREFIX___rest_bev_lede', '__PREFIX___rest_bev_intro', '__PREFIX___rest_bev_standard_heading', '__PREFIX___rest_bev_standard_price', '__PREFIX___rest_bev_standard_items', '__PREFIX___rest_bev_premium_heading', '__PREFIX___rest_bev_premium_price', '__PREFIX___rest_bev_premium_items', '__PREFIX___rest_bev_note1', '__PREFIX___rest_bev_note2'],
-    'below'     => ['__PREFIX___below_image', '__PREFIX___below_eyebrow', '__PREFIX___below_heading', '__PREFIX___below_subheading', '__PREFIX___below_lede', '__PREFIX___below_p1', '__PREFIX___below_p2', '__PREFIX___below_date', '__PREFIX___below_price_eyebrow', '__PREFIX___below_price', '__PREFIX___below_expander1_label', '__PREFIX___below_expander2_label', '__PREFIX___below_btn_label', '__PREFIX___below_btn_url'],
-    'drinks'    => ['__PREFIX___below_drinks_lede', '__PREFIX___below_drinks_champagne_items', '__PREFIX___below_drinks_white_items', '__PREFIX___below_drinks_rose_items', '__PREFIX___below_drinks_red_items', '__PREFIX___below_drinks_beer_items', '__PREFIX___below_drinks_cocktails_items'],
-    'menus'     => ['__PREFIX___menus_heading', '__PREFIX___menus_rest_label', '__PREFIX___menus_below_label'],
-    'summary'   => ['__PREFIX___summary_heading', '__PREFIX___summary_subheading', '__PREFIX___summary_p1', '__PREFIX___summary_date', '__PREFIX___summary_rest_detail1', '__PREFIX___summary_rest_detail2', '__PREFIX___summary_rest_btn_label', '__PREFIX___summary_rest_btn_url', '__PREFIX___summary_below_detail1', '__PREFIX___summary_below_btn_label', '__PREFIX___summary_below_btn_url'],
+    'menu'      => ['__PREFIX___menu_heading', '__PREFIX___menu_lede', '__PREFIX___menu_pdf', '__PREFIX___menu_footnote', '__PREFIX___menu_btn_url'],
+    'summary'   => ['__PREFIX___summary_heading', '__PREFIX___summary_subheading', '__PREFIX___summary_p1', '__PREFIX___summary_date', '__PREFIX___summary_btn_label', '__PREFIX___summary_btn_url'],
 ];
 $visibilitySections = [
     '__PREFIX___hero'    => 'Hero',
     '__PREFIX___intro'   => 'Top Intro',
-    '__PREFIX___rest'    => 'The Restaurant (+ Beverage Packages)',
-    '__PREFIX___below'   => 'Below (+ The Drinks)',
+    '__PREFIX___menu'    => 'The Set Menu',
     '__PREFIX___summary' => 'Closing Summary',
 ];
 // Reorderable content sections (admin > Section Order, admins only) - Hero
-// and Intro always stay fixed at the top. "The Menu" (category browser)
-// has no settings of its own worth hiding, so it isn't offered here - it
-// simply shows whenever there's at least one menu category.
-$sectionOrderKeys = ['__PREFIX___rest', '__PREFIX___below', '__PREFIX___summary'];
+// and Intro always stay fixed at the top.
+$sectionOrderKeys = ['__PREFIX___menu', '__PREFIX___summary'];
+$catType = '__PREFIX___sitting_cat';
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -74,6 +68,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             } elseif (isset($_POST['remove_' . $key])) {
                                 save_setting($key, '');
                             }
+                        } elseif ($type === 'pdf') {
+                            $uploaded = handle_document_upload('file_' . $key);
+                            if ($uploaded !== null) {
+                                save_setting($key, $uploaded);
+                            } elseif (isset($_POST['remove_' . $key])) {
+                                save_setting($key, '');
+                            }
                         } else {
                             if (array_key_exists($key, $_POST)) {
                                 save_setting($key, $_POST[$key]);
@@ -84,56 +85,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: __PAGEKEY__.php?tab=' . urlencode($group) . '&saved=1'); exit;
             }
 
-            // ---- Menu categories + items (Restaurant side and Below side share this logic) ----
-            foreach (['rest', 'below'] as $side) {
-                $catType = '__PREFIX___' . $side . '_menu_cat';
+            // ---- Sitting categories ----
+            if ($action === 'save_sitting_categories') {
+                foreach (($_POST['cat_title'] ?? []) as $id => $title) {
+                    $id = (int) $id;
+                    $q = db()->prepare('UPDATE blocks SET title=?, subtitle=?, body=?, link_url=?, link_url2=?, sort=? WHERE id=? AND block_type=?');
+                    $q->execute([
+                        trim($title),
+                        trim($_POST['cat_price'][$id] ?? ''),
+                        trim($_POST['cat_note'][$id] ?? ''),
+                        trim($_POST['cat_btn_url'][$id] ?? ''),
+                        trim($_POST['cat_btn_label'][$id] ?? ''),
+                        (int) ($_POST['cat_sort'][$id] ?? 0),
+                        $id,
+                        $catType,
+                    ]);
+                }
+                header('Location: __PAGEKEY__.php?tab=dishes&saved=1'); exit;
+            }
+            if ($action === 'add_sitting_category') {
+                $label = trim($_POST['new_cat_title'] ?? '');
+                if ($label === '') {
+                    $error = 'Enter a sitting name (e.g. "5:30 PM Sitting").';
+                } else {
+                    $q = db()->prepare('INSERT INTO blocks (block_type,title,subtitle,body,sort,active) VALUES (?,?,?,?,?,1)');
+                    $q->execute([$catType, $label, trim($_POST['new_cat_price'] ?? ''), trim($_POST['new_cat_note'] ?? ''), (int) ($_POST['new_cat_sort'] ?? 99)]);
+                    $newId = (int) db()->lastInsertId();
+                    header('Location: __PAGEKEY__.php?tab=dishes&cat=' . $newId . '&saved=1'); exit;
+                }
+            }
+            if ($action === 'delete_sitting_category') {
+                $catId = (int) ($_POST['cat_id'] ?? 0);
+                db()->prepare('DELETE FROM blocks WHERE id=? AND block_type=?')->execute([$catId, $catType]);
+                db()->prepare('DELETE FROM blocks WHERE block_type=?')->execute(['__PREFIX___sitting_item_' . $catId]);
+                db()->prepare('DELETE FROM blocks WHERE block_type=?')->execute(['__PREFIX___sitting_addon_' . $catId]);
+                header('Location: __PAGEKEY__.php?tab=dishes&saved=1'); exit;
+            }
 
-                if ($action === 'save_' . $side . '_categories') {
-                    foreach (($_POST['cat_title'] ?? []) as $id => $title) {
-                        $id = (int) $id;
-                        $q = db()->prepare('UPDATE blocks SET title=?, subtitle=?, sort=? WHERE id=? AND block_type=?');
-                        $q->execute([trim($title), trim($_POST['cat_subtitle'][$id] ?? ''), (int) ($_POST['cat_sort'][$id] ?? 0), $id, $catType]);
-                    }
-                    header('Location: __PAGEKEY__.php?tab=' . $side . 'menu&saved=1'); exit;
+            // ---- Dishes (per sitting) ----
+            if ($action === 'save_sitting_items') {
+                $catId = (int) ($_POST['cat'] ?? 0);
+                $blockType = '__PREFIX___sitting_item_' . $catId;
+                $allowedTypes = ['', 'title', 'heading', 'line', 'note'];
+                foreach (($_POST['title'] ?? []) as $id => $title) {
+                    $id = (int) $id;
+                    $type = $_POST['type'][$id] ?? '';
+                    if (!in_array($type, $allowedTypes, true)) { $type = ''; }
+                    $q = db()->prepare('UPDATE blocks SET title=?, subtitle=?, body=?, link_url=?, sort=? WHERE id=? AND block_type=?');
+                    $q->execute([trim($title), trim($_POST['price'][$id] ?? ''), trim($_POST['desc'][$id] ?? ''), $type, (int) ($_POST['sort'][$id] ?? 0), $id, $blockType]);
                 }
-                if ($action === 'add_' . $side . '_category') {
-                    $label = trim($_POST['new_cat_title'] ?? '');
-                    if ($label === '') {
-                        $error = 'Enter a category name.';
-                    } else {
-                        $q = db()->prepare('INSERT INTO blocks (block_type,title,subtitle,sort,active) VALUES (?,?,?,?,1)');
-                        $q->execute([$catType, $label, trim($_POST['new_cat_subtitle'] ?? ''), (int) ($_POST['new_cat_sort'] ?? 99)]);
-                        $newId = (int) db()->lastInsertId();
-                        header('Location: __PAGEKEY__.php?tab=' . $side . 'menu&cat=' . $newId . '&saved=1'); exit;
-                    }
+                header('Location: __PAGEKEY__.php?tab=dishes&cat=' . $catId . '&saved=1'); exit;
+            }
+            if ($action === 'add_sitting_item') {
+                $catId = (int) ($_POST['cat'] ?? 0);
+                $allowedTypes = ['', 'title', 'heading', 'line', 'note'];
+                $newType = $_POST['new_type'] ?? '';
+                if (!in_array($newType, $allowedTypes, true)) { $newType = ''; }
+                $q = db()->prepare('INSERT INTO blocks (block_type,title,subtitle,body,link_url,sort,active) VALUES (?,?,?,?,?,?,1)');
+                $q->execute(['__PREFIX___sitting_item_' . $catId, trim($_POST['new_title'] ?? 'New Dish'), trim($_POST['new_price'] ?? ''), trim($_POST['new_desc'] ?? ''), $newType, (int) ($_POST['new_sort'] ?? 99)]);
+                header('Location: __PAGEKEY__.php?tab=dishes&cat=' . $catId . '&saved=1'); exit;
+            }
+            if ($action === 'delete_sitting_item') {
+                $catId = (int) ($_POST['cat'] ?? 0);
+                db()->prepare('DELETE FROM blocks WHERE id=? AND block_type=?')->execute([(int) ($_POST['id'] ?? 0), '__PREFIX___sitting_item_' . $catId]);
+                header('Location: __PAGEKEY__.php?tab=dishes&cat=' . $catId . '&saved=1'); exit;
+            }
+
+            // ---- Optional additions (per sitting) ----
+            if ($action === 'save_sitting_addons') {
+                $catId = (int) ($_POST['cat'] ?? 0);
+                $blockType = '__PREFIX___sitting_addon_' . $catId;
+                foreach (($_POST['addon_title'] ?? []) as $id => $title) {
+                    $id = (int) $id;
+                    $q = db()->prepare('UPDATE blocks SET title=?, subtitle=?, body=?, sort=? WHERE id=? AND block_type=?');
+                    $q->execute([trim($title), trim($_POST['addon_price'][$id] ?? ''), trim($_POST['addon_desc'][$id] ?? ''), (int) ($_POST['addon_sort'][$id] ?? 0), $id, $blockType]);
                 }
-                if ($action === 'delete_' . $side . '_category') {
-                    $catId = (int) ($_POST['cat_id'] ?? 0);
-                    db()->prepare('DELETE FROM blocks WHERE id=? AND block_type=?')->execute([$catId, $catType]);
-                    db()->prepare('DELETE FROM blocks WHERE block_type=?')->execute(['__PREFIX___' . $side . '_menu_item_' . $catId]);
-                    header('Location: __PAGEKEY__.php?tab=' . $side . 'menu&saved=1'); exit;
-                }
-                if ($action === 'save_' . $side . '_menu_items') {
-                    $catId = (int) ($_POST['cat'] ?? 0);
-                    $blockType = '__PREFIX___' . $side . '_menu_item_' . $catId;
-                    foreach (($_POST['title'] ?? []) as $id => $title) {
-                        $id = (int) $id;
-                        $q = db()->prepare('UPDATE blocks SET title=?, body=?, sort=? WHERE id=? AND block_type=?');
-                        $q->execute([trim($title), trim($_POST['desc'][$id] ?? ''), (int) ($_POST['sort'][$id] ?? 0), $id, $blockType]);
-                    }
-                    header('Location: __PAGEKEY__.php?tab=' . $side . 'menu&cat=' . $catId . '&saved=1'); exit;
-                }
-                if ($action === 'add_' . $side . '_menu_item') {
-                    $catId = (int) ($_POST['cat'] ?? 0);
-                    $q = db()->prepare('INSERT INTO blocks (block_type,title,body,sort,active) VALUES (?,?,?,?,1)');
-                    $q->execute(['__PREFIX___' . $side . '_menu_item_' . $catId, trim($_POST['new_title'] ?? 'New Item'), trim($_POST['new_desc'] ?? ''), (int) ($_POST['new_sort'] ?? 99)]);
-                    header('Location: __PAGEKEY__.php?tab=' . $side . 'menu&cat=' . $catId . '&saved=1'); exit;
-                }
-                if ($action === 'delete_' . $side . '_menu_item') {
-                    $catId = (int) ($_POST['cat'] ?? 0);
-                    db()->prepare('DELETE FROM blocks WHERE id=? AND block_type=?')->execute([(int) ($_POST['id'] ?? 0), '__PREFIX___' . $side . '_menu_item_' . $catId]);
-                    header('Location: __PAGEKEY__.php?tab=' . $side . 'menu&cat=' . $catId . '&saved=1'); exit;
-                }
+                header('Location: __PAGEKEY__.php?tab=dishes&cat=' . $catId . '&saved=1'); exit;
+            }
+            if ($action === 'add_sitting_addon') {
+                $catId = (int) ($_POST['cat'] ?? 0);
+                $q = db()->prepare('INSERT INTO blocks (block_type,title,subtitle,body,sort,active) VALUES (?,?,?,?,?,1)');
+                $q->execute(['__PREFIX___sitting_addon_' . $catId, trim($_POST['new_addon_title'] ?? 'New Addition'), trim($_POST['new_addon_price'] ?? ''), trim($_POST['new_addon_desc'] ?? ''), (int) ($_POST['new_addon_sort'] ?? 99)]);
+                header('Location: __PAGEKEY__.php?tab=dishes&cat=' . $catId . '&saved=1'); exit;
+            }
+            if ($action === 'delete_sitting_addon') {
+                $catId = (int) ($_POST['cat'] ?? 0);
+                db()->prepare('DELETE FROM blocks WHERE id=? AND block_type=?')->execute([(int) ($_POST['id'] ?? 0), '__PREFIX___sitting_addon_' . $catId]);
+                header('Location: __PAGEKEY__.php?tab=dishes&cat=' . $catId . '&saved=1'); exit;
             }
         } catch (RuntimeException $ex) {
             $error = $ex->getMessage();
@@ -146,27 +184,19 @@ $bySkey = [];
 foreach ($allRows as $r) {
     $bySkey[$r['skey']] = $r;
 }
-$restCats = db()->query("SELECT * FROM blocks WHERE block_type='__PREFIX___rest_menu_cat' ORDER BY sort ASC, id ASC")->fetchAll();
-$restItemsByCat = [];
-foreach ($restCats as $cat) {
-    $restItemsByCat[(int) $cat['id']] = db()->query("SELECT * FROM blocks WHERE block_type='__PREFIX___rest_menu_item_{$cat['id']}' ORDER BY sort ASC, id ASC")->fetchAll();
-}
-$belowCats = db()->query("SELECT * FROM blocks WHERE block_type='__PREFIX___below_menu_cat' ORDER BY sort ASC, id ASC")->fetchAll();
-$belowItemsByCat = [];
-foreach ($belowCats as $cat) {
-    $belowItemsByCat[(int) $cat['id']] = db()->query("SELECT * FROM blocks WHERE block_type='__PREFIX___below_menu_item_{$cat['id']}' ORDER BY sort ASC, id ASC")->fetchAll();
+$sittingCats = db()->query("SELECT * FROM blocks WHERE block_type='$catType' ORDER BY sort ASC, id ASC")->fetchAll();
+$sittingItemsByCat = [];
+$sittingAddonsByCat = [];
+foreach ($sittingCats as $cat) {
+    $sittingItemsByCat[(int) $cat['id']] = db()->query("SELECT * FROM blocks WHERE block_type='__PREFIX___sitting_item_{$cat['id']}' ORDER BY sort ASC, id ASC")->fetchAll();
+    $sittingAddonsByCat[(int) $cat['id']] = db()->query("SELECT * FROM blocks WHERE block_type='__PREFIX___sitting_addon_{$cat['id']}' ORDER BY sort ASC, id ASC")->fetchAll();
 }
 
 $tabs = [
     'herovideo' => 'Hero Video',
     'intro'     => 'Top Intro',
-    'rest'      => 'The Restaurant',
-    'bev'       => 'Beverage Packages',
-    'restmenu'  => 'Restaurant Menu',
-    'below'     => 'Below',
-    'drinks'    => 'The Drinks',
-    'belowmenu' => 'Below Menu',
-    'menus'     => 'Menu Switcher Labels',
+    'menu'      => 'Set Menu Settings',
+    'dishes'    => 'Sittings & Dishes',
     'summary'   => 'Closing Summary',
     'visibility' => 'Section Visibility',
 ];
@@ -177,8 +207,7 @@ $activeTab = $_GET['tab'] ?? 'intro';
 if (!isset($tabs[$activeTab])) {
     $activeTab = 'intro';
 }
-$activeRestCat  = isset($_GET['cat']) ? (int) $_GET['cat'] : ($restCats[0]['id'] ?? 0);
-$activeBelowCat = isset($_GET['cat']) ? (int) $_GET['cat'] : ($belowCats[0]['id'] ?? 0);
+$activeCat = isset($_GET['cat']) ? (int) $_GET['cat'] : ($sittingCats[0]['id'] ?? 0);
 $currentSectionOrder = section_order('__PAGEKEY__', $sectionOrderKeys);
 
 function render___PREFIX___field(array $f): void
@@ -202,120 +231,25 @@ function render___PREFIX___field(array $f): void
               <video src="<?= e(asset($val)) ?>" style="max-height:160px;max-width:100%;" controls muted></video>
             </div>
             <span class="help" style="display:block;margin:6px 0;">
-              <input type="checkbox" name="remove_<?= e($key) ?>" value="1"> Remove this video (revert to the static hero image)
+              <input type="checkbox" name="remove_<?= e($key) ?>" value="1"> Remove this video
             </span>
           <?php endif; ?>
           <input type="file" name="file_<?= e($key) ?>" accept="video/mp4,video/webm,video/quicktime">
           <span class="help"><strong>MP4 (H.264) recommended</strong> - WEBM will not play in Safari. Leave empty to keep the current video.</span>
+        <?php elseif ($type === 'pdf'): ?>
+          <?php if ($val): ?>
+            <div class="thumb-preview"><a href="<?= e(asset($val)) ?>" target="_blank" rel="noopener">View current PDF</a></div>
+            <span class="help" style="display:block;margin:6px 0;">
+              <input type="checkbox" name="remove_<?= e($key) ?>" value="1"> Remove this PDF (hides the "Download Menu" link)
+            </span>
+          <?php endif; ?>
+          <input type="file" name="file_<?= e($key) ?>" accept="application/pdf">
+          <span class="help">Upload a PDF (max 15&nbsp;MB). Leave empty to keep the current file.</span>
         <?php else: ?>
           <input type="text" name="<?= e($key) ?>" value="<?= e($val) ?>">
         <?php endif; ?>
       </label>
     </div>
-    <?php
-}
-
-/**
- * Renders one side's "Menu" tab (category CRUD + per-category item CRUD) -
- * used for both the Restaurant side and the Below side, which are
- * completely separate menus under the hood.
- */
-function render___PREFIX___menu_tab(string $side, string $sideLabel, array $cats, array $itemsByCat, int $activeCat, string $csrf): void
-{
-    ?>
-    <h3>Cup Day Menu Categories - <?= e($sideLabel) ?></h3>
-    <p class="group-help">These become the sub-tabs under "<?= e($sideLabel) ?>" in "The Menu" section. The optional note (e.g. "Alternate Drop") shows next to the tab name.</p>
-    <form method="post">
-      <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-      <input type="hidden" name="action" value="save_<?= e($side) ?>_categories">
-      <table>
-        <tr><th>Category Name</th><th>Note (optional)</th><th style="width:70px;">Order</th><th style="width:90px;"></th></tr>
-        <?php foreach ($cats as $cat): ?>
-          <tr>
-            <td><input type="text" name="cat_title[<?= $cat['id'] ?>]" value="<?= e($cat['title']) ?>"></td>
-            <td><input type="text" name="cat_subtitle[<?= $cat['id'] ?>]" value="<?= e($cat['subtitle']) ?>"></td>
-            <td><input type="text" name="cat_sort[<?= $cat['id'] ?>]" value="<?= (int) $cat['sort'] ?>"></td>
-            <td><button form="del__PREFIX__cat<?= e($side) ?><?= $cat['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this category and ALL its items? This cannot be undone.')">Delete</button></td>
-          </tr>
-        <?php endforeach; ?>
-      </table>
-      <div class="form-actions"><button class="btn">Save Categories</button></div>
-    </form>
-    <?php foreach ($cats as $cat): ?>
-      <form id="del__PREFIX__cat<?= e($side) ?><?= $cat['id'] ?>" method="post" class="inline-form">
-        <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-        <input type="hidden" name="action" value="delete_<?= e($side) ?>_category">
-        <input type="hidden" name="cat_id" value="<?= $cat['id'] ?>">
-      </form>
-    <?php endforeach; ?>
-
-    <h4 style="margin-top:20px;font-size:14px;">Add a Category</h4>
-    <form method="post">
-      <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-      <input type="hidden" name="action" value="add_<?= e($side) ?>_category">
-      <div class="row-actions">
-        <input type="text" name="new_cat_title" placeholder="e.g. Entrée" style="max-width:200px;">
-        <input type="text" name="new_cat_subtitle" placeholder="Note (optional)" style="max-width:160px;">
-        <input type="text" name="new_cat_sort" placeholder="Order" value="99" style="width:70px;">
-        <button class="btn btn-sm">+ Add Category</button>
-      </div>
-    </form>
-
-    <hr style="margin:34px 0;border:0;border-top:1px solid #e0d3c4;">
-    <h3>Dishes - <?= e($sideLabel) ?></h3>
-    <?php if (!$cats): ?>
-      <p class="group-help">Add a category above first - its dishes will appear here once it exists.</p>
-    <?php else: ?>
-      <div class="tab-nav" style="margin-bottom:18px;">
-        <?php foreach ($cats as $cat): ?>
-          <button type="button" class="tab-btn menu-cat-btn<?= $activeCat === (int) $cat['id'] ? ' active' : '' ?>" data-menu-cat="<?= $cat['id'] ?>"><?= e($cat['title']) ?></button>
-        <?php endforeach; ?>
-      </div>
-
-      <?php foreach ($cats as $cat): $catId = (int) $cat['id']; ?>
-        <div class="menu-cat-panel<?= $activeCat === $catId ? ' active' : '' ?>" data-menu-cat-panel="<?= $catId ?>" style="<?= $activeCat === $catId ? '' : 'display:none;' ?>">
-          <form method="post">
-            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-            <input type="hidden" name="action" value="save_<?= e($side) ?>_menu_items">
-            <input type="hidden" name="cat" value="<?= $catId ?>">
-            <table class="menu-items-table">
-              <tr><th style="width:30px;"></th><th>Dish Name</th><th>Description</th><th style="width:70px;">Order</th><th style="width:150px;"></th></tr>
-              <?php foreach ($itemsByCat[$catId] ?? [] as $item): ?>
-                <tr>
-                  <td class="drag-handle" title="Drag to reorder">⠿</td>
-                  <td><input type="text" name="title[<?= $item['id'] ?>]" value="<?= e($item['title']) ?>"></td>
-                  <td><input type="text" name="desc[<?= $item['id'] ?>]" value="<?= e($item['body']) ?>"></td>
-                  <td><input type="text" class="sort-input" name="sort[<?= $item['id'] ?>]" value="<?= (int) $item['sort'] ?>"></td>
-                  <td><div class="row-actions"><button type="submit" class="btn btn-sm">Save</button><button form="del__PREFIX__item<?= e($side) ?><?= $item['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this dish?')">Delete</button></div></td>
-                </tr>
-              <?php endforeach; ?>
-            </table>
-            <div class="form-actions"><button class="btn">Save <?= e($cat['title']) ?> Dishes</button></div>
-          </form>
-          <?php foreach ($itemsByCat[$catId] ?? [] as $item): ?>
-            <form id="del__PREFIX__item<?= e($side) ?><?= $item['id'] ?>" method="post" class="inline-form">
-              <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-              <input type="hidden" name="action" value="delete_<?= e($side) ?>_menu_item">
-              <input type="hidden" name="cat" value="<?= $catId ?>">
-              <input type="hidden" name="id" value="<?= $item['id'] ?>">
-            </form>
-          <?php endforeach; ?>
-
-          <h3 style="margin-top:24px;font-size:14px;">Add a Dish to <?= e($cat['title']) ?></h3>
-          <form method="post">
-            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-            <input type="hidden" name="action" value="add_<?= e($side) ?>_menu_item">
-            <input type="hidden" name="cat" value="<?= $catId ?>">
-            <div class="row-actions">
-              <input type="text" name="new_title" placeholder="Dish name" style="max-width:220px;">
-              <input type="text" name="new_desc" placeholder="Description" style="max-width:320px;">
-              <input type="text" name="new_sort" placeholder="Order" value="99" style="width:70px;">
-              <button class="btn btn-sm">+ Add Dish</button>
-            </div>
-          </form>
-        </div>
-      <?php endforeach; ?>
-    <?php endif; ?>
     <?php
 }
 
@@ -334,8 +268,8 @@ include __DIR__ . '/layout.php';
 <?php foreach ($fieldGroups as $group => $keys): ?>
   <div class="tab-panel settings-group<?= $activeTab === $group ? ' active' : '' ?>" data-tab="<?= e($group) ?>">
     <h3><?= e($tabs[$group]) ?></h3>
-    <?php if ($group === 'rest' || $group === 'below'): ?>
-      <p class="group-help">The two "jump" buttons link straight down to the Beverage Packages / Drinks and "The Menu" sections further down this same page - there's nothing to set for them beyond the label.</p>
+    <?php if ($group === 'menu'): ?>
+      <p class="group-help">This heading/intro/PDF/footnote sit above and around the sittings below - add the actual sittings and their dishes under the "Sittings &amp; Dishes" tab. "Booking link" is the fallback used when a sitting doesn't have its own link set.</p>
     <?php endif; ?>
     <form method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
@@ -347,17 +281,172 @@ include __DIR__ . '/layout.php';
   </div>
 <?php endforeach; ?>
 
-<div class="tab-panel settings-group<?= $activeTab === 'restmenu' ? ' active' : '' ?>" data-tab="restmenu">
-  <?php render___PREFIX___menu_tab('rest', 'The Restaurant', $restCats, $restItemsByCat, $activeRestCat, $csrf); ?>
-</div>
+<div class="tab-panel settings-group<?= $activeTab === 'dishes' ? ' active' : '' ?>" data-tab="dishes">
+  <h3>Sittings</h3>
+  <p class="group-help">Each sitting becomes its own tab on the live page (e.g. "5:30 PM Sitting"). Price is just the number - it's shown on the tab as "$120 PP" and above the dishes as "$120 per person" automatically. "Note" is the short line under the price (e.g. "Glass of champagne included"). Leave "Book button label/link" empty to fall back to the Set Menu Settings tab's booking link and an automatic "BOOK [sitting name]" label.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+    <input type="hidden" name="action" value="save_sitting_categories">
+    <table>
+      <tr><th>Sitting Name</th><th style="width:90px;">Price ($)</th><th>Note</th><th>Book Button Label</th><th>Book Link</th><th style="width:70px;">Order</th><th style="width:90px;"></th></tr>
+      <?php foreach ($sittingCats as $cat): ?>
+        <tr>
+          <td><input type="text" name="cat_title[<?= $cat['id'] ?>]" value="<?= e($cat['title']) ?>"></td>
+          <td><input type="text" name="cat_price[<?= $cat['id'] ?>]" value="<?= e($cat['subtitle']) ?>"></td>
+          <td><input type="text" name="cat_note[<?= $cat['id'] ?>]" value="<?= e($cat['body']) ?>"></td>
+          <td><input type="text" name="cat_btn_label[<?= $cat['id'] ?>]" value="<?= e($cat['link_url2']) ?>" placeholder="BOOK <?= e(strtoupper($cat['title'])) ?>"></td>
+          <td><input type="text" name="cat_btn_url[<?= $cat['id'] ?>]" value="<?= e($cat['link_url']) ?>" placeholder="reserve.php"></td>
+          <td><input type="text" name="cat_sort[<?= $cat['id'] ?>]" value="<?= (int) $cat['sort'] ?>"></td>
+          <td><button form="delsittingcat<?= $cat['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this sitting and ALL its dishes/additions? This cannot be undone.')">Delete</button></td>
+        </tr>
+      <?php endforeach; ?>
+    </table>
+    <div class="form-actions"><button class="btn">Save Sittings</button></div>
+  </form>
+  <?php foreach ($sittingCats as $cat): ?>
+    <form id="delsittingcat<?= $cat['id'] ?>" method="post" class="inline-form">
+      <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+      <input type="hidden" name="action" value="delete_sitting_category">
+      <input type="hidden" name="cat_id" value="<?= $cat['id'] ?>">
+    </form>
+  <?php endforeach; ?>
 
-<div class="tab-panel settings-group<?= $activeTab === 'belowmenu' ? ' active' : '' ?>" data-tab="belowmenu">
-  <?php render___PREFIX___menu_tab('below', 'Below', $belowCats, $belowItemsByCat, $activeBelowCat, $csrf); ?>
+  <h4 style="margin-top:20px;font-size:14px;">Add a Sitting</h4>
+  <form method="post">
+    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+    <input type="hidden" name="action" value="add_sitting_category">
+    <div class="row-actions">
+      <input type="text" name="new_cat_title" placeholder="e.g. 5:30 PM Sitting" style="max-width:180px;">
+      <input type="text" name="new_cat_price" placeholder="Price ($)" style="width:90px;">
+      <input type="text" name="new_cat_note" placeholder="Note (optional)" style="max-width:200px;">
+      <input type="text" name="new_cat_sort" placeholder="Order" value="99" style="width:70px;">
+      <button class="btn btn-sm">+ Add Sitting</button>
+    </div>
+  </form>
+
+  <hr style="margin:34px 0;border:0;border-top:1px solid #e0d3c4;">
+  <h3>Dishes &amp; Optional Additions</h3>
+  <?php if (!$sittingCats): ?>
+    <p class="group-help">Add a sitting above first - its dishes will appear here once it exists.</p>
+  <?php else: ?>
+    <div class="tab-nav" style="margin-bottom:18px;">
+      <?php foreach ($sittingCats as $cat): ?>
+        <button type="button" class="tab-btn menu-cat-btn<?= $activeCat === (int) $cat['id'] ? ' active' : '' ?>" data-menu-cat="<?= $cat['id'] ?>"><?= e($cat['title']) ?></button>
+      <?php endforeach; ?>
+    </div>
+
+    <?php
+    $itemTypeLabels = [
+        ''        => 'Dish (name + description)',
+        'title'   => 'Page title (big heading) - description box becomes its subtitle',
+        'heading' => 'Section heading (e.g. "DESSERT")',
+        'line'    => 'Plain line of text - put it in the Description box',
+        'note'    => 'Small footnote - put it in the Description box',
+    ];
+    ?>
+    <p class="group-help">Most rows are a normal <strong>Dish</strong> (name + description, no price shown). Use <strong>Section heading</strong> to insert a label like "DESSERT" before a dish. Drag the <strong>⠿</strong> handle to reorder - click Save afterwards.</p>
+
+    <?php foreach ($sittingCats as $cat): $catId = (int) $cat['id']; ?>
+      <div class="menu-cat-panel<?= $activeCat === $catId ? ' active' : '' ?>" data-menu-cat-panel="<?= $catId ?>" style="<?= $activeCat === $catId ? '' : 'display:none;' ?>">
+        <h4 style="font-size:14px;">Dishes - <?= e($cat['title']) ?></h4>
+        <form method="post">
+          <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+          <input type="hidden" name="action" value="save_sitting_items">
+          <input type="hidden" name="cat" value="<?= $catId ?>">
+          <table class="menu-items-table">
+            <tr><th style="width:30px;"></th><th style="width:150px;">Type</th><th>Dish / Heading</th><th>Description</th><th style="width:70px;">Order</th><th style="width:150px;"></th></tr>
+            <?php foreach ($sittingItemsByCat[$catId] as $item): ?>
+              <tr>
+                <td class="drag-handle" title="Drag to reorder">⠿</td>
+                <td>
+                  <select name="type[<?= $item['id'] ?>]">
+                    <?php foreach ($itemTypeLabels as $tVal => $tLabel): ?>
+                      <option value="<?= e($tVal) ?>"<?= $item['link_url'] === $tVal ? ' selected' : '' ?>><?= e($tLabel) ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </td>
+                <td><input type="text" name="title[<?= $item['id'] ?>]" value="<?= e($item['title']) ?>"></td>
+                <td><textarea name="desc[<?= $item['id'] ?>]" rows="2" style="min-height:0;"><?= e($item['body']) ?></textarea></td>
+                <td><input type="text" class="sort-input" name="sort[<?= $item['id'] ?>]" value="<?= (int) $item['sort'] ?>"></td>
+                <td><div class="row-actions"><button type="submit" class="btn btn-sm">Save</button><button form="delsittingitem<?= $item['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this dish?')">Delete</button></div></td>
+              </tr>
+            <?php endforeach; ?>
+          </table>
+          <div class="form-actions"><button class="btn">Save <?= e($cat['title']) ?> Dishes</button></div>
+        </form>
+        <?php foreach ($sittingItemsByCat[$catId] as $item): ?>
+          <form id="delsittingitem<?= $item['id'] ?>" method="post" class="inline-form">
+            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input type="hidden" name="action" value="delete_sitting_item">
+            <input type="hidden" name="cat" value="<?= $catId ?>">
+            <input type="hidden" name="id" value="<?= $item['id'] ?>">
+          </form>
+        <?php endforeach; ?>
+        <form method="post">
+          <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+          <input type="hidden" name="action" value="add_sitting_item">
+          <input type="hidden" name="cat" value="<?= $catId ?>">
+          <div class="row-actions">
+            <select name="new_type">
+              <?php foreach ($itemTypeLabels as $tVal => $tLabel): ?>
+                <option value="<?= e($tVal) ?>"><?= e($tLabel) ?></option>
+              <?php endforeach; ?>
+            </select>
+            <input type="text" name="new_title" placeholder="Dish / heading name" style="max-width:200px;">
+            <input type="text" name="new_desc" placeholder="Description" style="max-width:260px;">
+            <input type="text" name="new_sort" placeholder="Order" value="99" style="width:70px;">
+            <button class="btn btn-sm">+ Add Dish</button>
+          </div>
+        </form>
+
+        <h4 style="margin-top:28px;font-size:14px;">Optional Additions - <?= e($cat['title']) ?></h4>
+        <p class="group-help">A small separate list shown under its own "Optional Additions" heading, each with its own price (e.g. "Rock oysters · $7 each").</p>
+        <form method="post">
+          <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+          <input type="hidden" name="action" value="save_sitting_addons">
+          <input type="hidden" name="cat" value="<?= $catId ?>">
+          <table>
+            <tr><th>Name</th><th style="width:100px;">Price</th><th>Description</th><th style="width:70px;">Order</th><th style="width:90px;"></th></tr>
+            <?php foreach ($sittingAddonsByCat[$catId] as $addon): ?>
+              <tr>
+                <td><input type="text" name="addon_title[<?= $addon['id'] ?>]" value="<?= e($addon['title']) ?>"></td>
+                <td><input type="text" name="addon_price[<?= $addon['id'] ?>]" value="<?= e($addon['subtitle']) ?>"></td>
+                <td><input type="text" name="addon_desc[<?= $addon['id'] ?>]" value="<?= e($addon['body']) ?>"></td>
+                <td><input type="text" name="addon_sort[<?= $addon['id'] ?>]" value="<?= (int) $addon['sort'] ?>"></td>
+                <td><button form="delsittingaddon<?= $addon['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this addition?')">Delete</button></td>
+              </tr>
+            <?php endforeach; ?>
+          </table>
+          <div class="form-actions"><button class="btn">Save Additions</button></div>
+        </form>
+        <?php foreach ($sittingAddonsByCat[$catId] as $addon): ?>
+          <form id="delsittingaddon<?= $addon['id'] ?>" method="post" class="inline-form">
+            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input type="hidden" name="action" value="delete_sitting_addon">
+            <input type="hidden" name="cat" value="<?= $catId ?>">
+            <input type="hidden" name="id" value="<?= $addon['id'] ?>">
+          </form>
+        <?php endforeach; ?>
+        <form method="post">
+          <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+          <input type="hidden" name="action" value="add_sitting_addon">
+          <input type="hidden" name="cat" value="<?= $catId ?>">
+          <div class="row-actions">
+            <input type="text" name="new_addon_title" placeholder="e.g. Rock oysters" style="max-width:180px;">
+            <input type="text" name="new_addon_price" placeholder="Price" style="width:80px;">
+            <input type="text" name="new_addon_desc" placeholder="Description" style="max-width:260px;">
+            <input type="text" name="new_addon_sort" placeholder="Order" value="99" style="width:70px;">
+            <button class="btn btn-sm">+ Add Addition</button>
+          </div>
+        </form>
+      </div>
+    <?php endforeach; ?>
+  <?php endif; ?>
 </div>
 
 <div class="tab-panel settings-group<?= $activeTab === 'visibility' ? ' active' : '' ?>" data-tab="visibility">
   <h3>Section Visibility</h3>
-  <p class="group-help">Untick a section to hide it from the live __LABEL__ page without deleting its content.</p>
+  <p class="group-help">Untick a section to hide it from the live page without deleting its content.</p>
   <form method="post">
     <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
     <input type="hidden" name="action" value="save_visibility">
@@ -376,7 +465,7 @@ include __DIR__ . '/layout.php';
 <?php if (admin_can('admin')): ?>
 <div class="tab-panel settings-group<?= $activeTab === 'order' ? ' active' : '' ?>" data-tab="order">
   <h3>Section Order</h3>
-  <p class="group-help">Drag sections up or down to change where they appear on the live page, below the Hero and Top Intro (which always stay at the top). "The Menu" (category browser) always shows directly after these, before the Closing Summary.</p>
+  <p class="group-help">Drag sections up or down to change where they appear on the live page, below the Hero and Top Intro (which always stay at the top).</p>
   <form method="post">
     <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
     <input type="hidden" name="action" value="save_section_order">
@@ -454,20 +543,18 @@ document.querySelectorAll('.tab-btn:not(.menu-cat-btn)').forEach(function (btn) 
 });
 document.querySelectorAll('.menu-cat-btn').forEach(function (btn) {
   btn.addEventListener('click', function () {
-    var panel = document.querySelector('.menu-cat-panel[data-menu-cat-panel="' + btn.dataset.menuCat + '"]');
-    var siblingBtns = panel ? panel.closest('.tab-panel').querySelectorAll('.menu-cat-btn') : [];
-    var siblingPanels = panel ? panel.closest('.tab-panel').querySelectorAll('.menu-cat-panel') : [];
-    siblingBtns.forEach(function (b) { b.classList.remove('active'); });
-    siblingPanels.forEach(function (p) { p.style.display = 'none'; });
+    document.querySelectorAll('.menu-cat-btn').forEach(function (b) { b.classList.remove('active'); });
+    document.querySelectorAll('.menu-cat-panel').forEach(function (p) { p.style.display = 'none'; });
     btn.classList.add('active');
+    var panel = document.querySelector('.menu-cat-panel[data-menu-cat-panel="' + btn.dataset.menuCat + '"]');
     if (panel) panel.style.display = 'block';
     if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', '?tab=' + (document.querySelector('.tab-btn.active') ? document.querySelector('.tab-btn.active').dataset.tab : '') + '&cat=' + btn.dataset.menuCat);
+      window.history.replaceState(null, '', '?tab=dishes&cat=' + btn.dataset.menuCat);
     }
   });
 });
 
-// Drag-and-drop reordering of menu item rows (updates the Order boxes - click Save to keep it)
+// Drag-and-drop reordering of dish rows (updates the Order boxes - click Save to keep it)
 document.querySelectorAll('.menu-items-table').forEach(function (table) {
   var draggedRow = null;
   var rows = Array.prototype.slice.call(table.rows);

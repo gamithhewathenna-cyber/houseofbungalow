@@ -9,10 +9,11 @@ const CUSTOM_PAGE_LIMIT = 2;
  * The "Event Page" template's settings fields: suffix => [default value,
  * admin label, field_type, sort]. A brand-new page is seeded with these
  * under its own prefix (e.g. "christmasday_heading") - mostly blank or
- * short bracketed placeholders, so the live page never looks broken,
- * but nothing event-specific (no real dates, prices or dish names) is
- * assumed. Mirrors the Melbourne Cup page's own field list exactly, so
- * admin/templates/event-page/admin.php's tabs line up with these keys.
+ * short bracketed placeholders, so the live page never looks broken.
+ * The menu itself is a flexible "sittings" model (e.g. "5:30 PM Sitting"
+ * / "7:30 PM Sitting"), each with its own set menu and optional add-ons -
+ * managed as blocks, not settings, so it isn't listed here (see
+ * admin/templates/event-page/admin.php's "Sittings & Dishes" tab).
  */
 function event_page_template_fields(): array
 {
@@ -27,76 +28,23 @@ function event_page_template_fields(): array
         'p2'           => ['Add a second paragraph here.', 'Top Intro - paragraph 2', 'textarea', 6],
         'p3'           => ['', 'Top Intro - paragraph 3 (optional)', 'textarea', 7],
         'date'         => ['Add the event date here', 'Top Intro - date line', 'text', 8],
-        'btn1_label'   => ['BOOK THE RESTAURANT', 'Top Intro - button 1 label', 'text', 9],
+        'btn1_label'   => ['BOOK NOW', 'Top Intro - button 1 label', 'text', 9],
         'btn1_url'     => ['reserve.php', 'Top Intro - button 1 URL', 'text', 10],
-        'btn2_label'   => ['BOOK BELOW', 'Top Intro - button 2 label', 'text', 11],
+        'btn2_label'   => ['', 'Top Intro - button 2 label (optional)', 'text', 11],
         'btn2_url'     => ['reserve.php', 'Top Intro - button 2 URL', 'text', 12],
 
-        'rest_image'           => ['', 'Restaurant - top image (rectangle, 16:9)', 'image', 12],
-        'rest_eyebrow'         => ['', 'Restaurant - eyebrow label', 'text', 13],
-        'rest_heading'         => ['The Restaurant', 'Restaurant - heading', 'text', 13],
-        'rest_subheading'      => ['Add a subheading here.', 'Restaurant - subheading', 'text', 14],
-        'rest_lede'            => ['', 'Restaurant - lede (optional)', 'text', 15],
-        'rest_p1'              => ['Describe this event at the Restaurant here.', 'Restaurant - paragraph 1', 'textarea', 16],
-        'rest_p2'              => ['', 'Restaurant - paragraph 2 (optional)', 'textarea', 17],
-        'rest_date'            => ['Add the event date here', 'Restaurant - date line', 'text', 18],
-        'rest_price_eyebrow'   => ['', 'Restaurant - price eyebrow', 'text', 19],
-        'rest_price'           => ['$0pp', 'Restaurant - big price', 'text', 19],
-        'rest_price_note'      => ['', 'Restaurant - price note (optional)', 'text', 20],
-        'rest_btn_label'       => ['BOOK THE RESTAURANT', 'Restaurant - "Book" button label (shown after the menu section)', 'text', 21],
-        'rest_btn_url'         => ['reserve.php', 'Restaurant - "Book" button URL', 'text', 22],
-        'rest_expander1_label' => ['View The Menu', 'Restaurant - jump link 1 label (links to "The Menu")', 'text', 22],
-        'rest_expander2_label' => ['', 'Restaurant - jump link 2 label (links to Beverage Packages - leave empty to hide)', 'text', 22],
+        'menu_heading'  => ['The Set Menu', 'Set Menu Settings - heading', 'text', 13],
+        'menu_lede'     => ['', 'Set Menu Settings - intro (optional)', 'textarea', 14],
+        'menu_pdf'      => ['', 'Set Menu Settings - downloadable menu PDF (optional)', 'pdf', 15],
+        'menu_footnote' => ['Please let us know of any allergies or dietary requirements.', 'Set Menu Settings - footnote', 'text', 16],
+        'menu_btn_url'  => ['reserve.php', 'Set Menu Settings - fallback booking link (used when a sitting has no link of its own)', 'text', 17],
 
-        'rest_bev_lede'                 => ['', 'Beverage Packages - lede (optional)', 'text', 23],
-        'rest_bev_intro'                => ['', 'Beverage Packages - intro (optional)', 'textarea', 24],
-        'rest_bev_standard_heading'     => ['Standard Package', 'Beverage Packages - Standard label', 'text', 25],
-        'rest_bev_standard_price'       => ['', 'Beverage Packages - Standard price', 'text', 25],
-        'rest_bev_standard_items'       => ['', 'Beverage Packages - Standard items (one per line - leave empty to hide the whole section)', 'textarea', 26],
-        'rest_bev_premium_heading'      => ['Premium Package', 'Beverage Packages - Premium label', 'text', 27],
-        'rest_bev_premium_price'        => ['', 'Beverage Packages - Premium price', 'text', 27],
-        'rest_bev_premium_items'        => ['', 'Beverage Packages - Premium items (one per line)', 'textarea', 28],
-        'rest_bev_note1'                => ['', 'Beverage Packages - note (optional)', 'text', 29],
-        'rest_bev_note2'                => ['', 'Beverage Packages - dietary note (optional)', 'textarea', 30],
-
-        'below_image'           => ['', 'Below - top image (rectangle, 16:9)', 'image', 30],
-        'below_eyebrow'         => ['', 'Below - eyebrow label', 'text', 31],
-        'below_heading'         => ['Below', 'Below - heading', 'text', 31],
-        'below_subheading'      => ['Add a subheading here.', 'Below - subheading', 'text', 32],
-        'below_lede'            => ['', 'Below - lede (optional)', 'text', 33],
-        'below_p1'              => ['Describe this event at Below here.', 'Below - paragraph 1', 'textarea', 34],
-        'below_p2'              => ['', 'Below - paragraph 2 (optional)', 'textarea', 35],
-        'below_date'            => ['Add the event date here', 'Below - date line', 'text', 36],
-        'below_price_eyebrow'   => ['', 'Below - price eyebrow', 'text', 37],
-        'below_price'           => ['$0pp', 'Below - big price', 'text', 37],
-        'below_btn_label'       => ['BOOK BELOW', 'Below - "Book" button label (shown after the menu section)', 'text', 38],
-        'below_btn_url'         => ['reserve.php', 'Below - "Book" button URL', 'text', 39],
-        'below_expander1_label' => ['View The Menu', 'Below - jump link 1 label (links to "The Menu")', 'text', 39],
-        'below_expander2_label' => ['', 'Below - jump link 2 label (links to The Drinks - leave empty to hide)', 'text', 39],
-
-        'below_drinks_lede'             => ['', 'The Drinks - lede (optional)', 'text', 40],
-        'below_drinks_champagne_items'  => ['', 'The Drinks - Champagne (one per line)', 'textarea', 41],
-        'below_drinks_white_items'      => ['', 'The Drinks - White Wine (one per line)', 'textarea', 42],
-        'below_drinks_rose_items'       => ['', 'The Drinks - Rosé (one per line)', 'textarea', 43],
-        'below_drinks_red_items'        => ['', 'The Drinks - Red Wine (one per line)', 'textarea', 44],
-        'below_drinks_beer_items'       => ['', 'The Drinks - Beer (one per line)', 'textarea', 45],
-        'below_drinks_cocktails_items'  => ['', 'The Drinks - Signature Cocktails (one per line)', 'textarea', 46],
-
-        'menus_heading'     => ['The Menu', 'The Menu section - heading', 'text', 46],
-        'menus_rest_label'  => ['The Table', 'The Menu section - switcher label 1 (Restaurant side)', 'text', 46],
-        'menus_below_label' => ['The Menu', 'The Menu section - switcher label 2 (Below side)', 'text', 46],
-
-        'summary_heading'          => ['Two Experiences. One House.', 'Closing Summary - heading', 'text', 47],
-        'summary_subheading'       => ['', 'Closing Summary - subheading (optional)', 'text', 48],
-        'summary_p1'               => ['Add a closing paragraph here.', 'Closing Summary - paragraph', 'textarea', 49],
-        'summary_date'             => ['Add the event date here', 'Closing Summary - date line', 'text', 50],
-        'summary_rest_detail1'     => ['', 'Closing Summary - Restaurant detail 1', 'text', 51],
-        'summary_rest_detail2'     => ['', 'Closing Summary - Restaurant detail 2', 'text', 52],
-        'summary_rest_btn_label'   => ['BOOK THE RESTAURANT', 'Closing Summary - Restaurant button label', 'text', 53],
-        'summary_rest_btn_url'     => ['reserve.php', 'Closing Summary - Restaurant button URL', 'text', 54],
-        'summary_below_detail1'    => ['', 'Closing Summary - Below detail', 'text', 55],
-        'summary_below_btn_label'  => ['BOOK BELOW', 'Closing Summary - Below button label', 'text', 56],
-        'summary_below_btn_url'    => ['reserve.php', 'Closing Summary - Below button URL', 'text', 57],
+        'summary_heading'    => ['We Look Forward To Welcoming You', 'Closing Summary - heading', 'text', 18],
+        'summary_subheading' => ['', 'Closing Summary - subheading (optional)', 'text', 19],
+        'summary_p1'         => ['Add a closing paragraph here.', 'Closing Summary - paragraph', 'textarea', 20],
+        'summary_date'       => ['Add the event date here', 'Closing Summary - date line', 'text', 21],
+        'summary_btn_label'  => ['BOOK NOW', 'Closing Summary - button label', 'text', 22],
+        'summary_btn_url'    => ['reserve.php', 'Closing Summary - button URL', 'text', 23],
     ];
 }
 
@@ -259,7 +207,7 @@ include __DIR__ . '/layout.php';
 <?php if (isset($_GET['deleted'])): ?><div class="alert ok">That page, and everything in it, has been deleted.</div><?php endif; ?>
 
 <div class="panel-callout" style="background:#faf6f0;border:1px solid #e0d3c4;border-radius:10px;padding:18px 20px;margin-bottom:24px;">
-  <p class="group-help" style="margin:0;">Create a brand-new page straight from the admin panel, built from a ready-made layout (currently just <strong>"Event Page"</strong> - the same layout as the Melbourne Cup page: a top intro, a Restaurant offer with optional Beverage Packages, a Below offer with optional Drinks list, a combined Menu browser, and a closing comparison). You can have up to <strong><?= CUSTOM_PAGE_LIMIT ?> custom pages</strong> at a time. Every field starts empty or with a short placeholder, so open the new page's own admin section straight away to fill it in and upload real photos.</p>
+  <p class="group-help" style="margin:0;">Create a brand-new page straight from the admin panel, built from a ready-made layout (currently just <strong>"Event Page"</strong> - a top intro, a Set Menu with up to as many "sittings" as you like (e.g. "5:30 PM Sitting" / "7:30 PM Sitting"), each with its own price, dishes and optional add-ons, and a closing summary). You can have up to <strong><?= CUSTOM_PAGE_LIMIT ?> custom pages</strong> at a time. Every field starts empty or with a short placeholder, so open the new page's own admin section straight away to fill it in and upload real photos.</p>
 </div>
 
 <h3>Your Custom Pages (<?= count($pages) ?> of <?= CUSTOM_PAGE_LIMIT ?>)</h3>
