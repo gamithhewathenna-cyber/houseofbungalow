@@ -5,7 +5,7 @@ require_once __DIR__ . '/helpers.php';
 
 $fieldGroups = [
     'hero'    => ['br_hero_image', 'br_hero_video', 'br_heading', 'br_subheading', 'br_body'],
-    'widget'  => ['br_widget_btn_label', 'br_widget_btn_url'],
+    'widget'  => ['br_widget_subtext', 'br_widget_btn_label', 'br_widget_btn_url'],
     'content' => ['br_section_heading', 'br_cross_heading', 'br_cross_btn_label', 'br_cross_btn_url'],
 ];
 $visibilitySections = [

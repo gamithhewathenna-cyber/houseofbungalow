@@ -33,6 +33,7 @@ $br_hero_video_mime = ['mp4' => 'video/mp4', 'webm' => 'video/webm', 'mov' => 'v
 <section class="section reveal">
   <div class="container">
     <h2><?= e(setting('br_section_heading', 'Below Reservations')) ?></h2>
+    <?php if (setting('br_widget_subtext')): ?><p><?= enl(setting('br_widget_subtext')) ?></p><?php endif; ?>
     <div class="btn-wrap">
       <a class="link-underline" href="<?= e(url(setting('br_widget_btn_url', setting('social_instagram', '#')))) ?>" target="_blank" rel="noopener"><?= e(setting('br_widget_btn_label', 'DM TO BOOK')) ?></a>
     </div>
