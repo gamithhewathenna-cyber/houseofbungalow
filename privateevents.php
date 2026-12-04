@@ -39,7 +39,7 @@ $cards = blocks('pe_event_card');
         <a class="link-underline js-enquiry-popup-trigger" href="#"><?= e(setting('pe_btn_label')) ?></a>
       <?php endif; ?>
       <?php if (setting('pe_guide_pdf')): ?>
-        <a class="link-underline" href="<?= e(asset(setting('pe_guide_pdf'))) ?>" target="_blank" rel="noopener" download><?= e(setting('pe_guide_btn_label', 'DOWNLOAD EVENTS GUIDE')) ?></a>
+        <a class="link-underline" href="<?= e(asset(setting('pe_guide_pdf'))) ?>" target="_blank" rel="noopener" download><?= e(setting('pe_guide_btn_label', 'DOWNLOAD EVENT DETAILS')) ?></a>
       <?php endif; ?>
     </div>
   </div>
