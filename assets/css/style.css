@@ -372,7 +372,8 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 /* Join Our Newsletter page - Klaviyo embedded form, centered mid-page */
 .nl-embed-wrap{max-width:520px;margin:0 auto;}
 .nl-embed-image{width:100%;max-width:360px;border-radius:16px;display:block;margin:0 auto 36px;}
-.nl-embed-form{display:flex;justify-content:center;}
+.nl-embed-form{display:flex;justify-content:center;width:100%;}
+.nl-embed-form iframe{max-width:100%!important;width:100%!important;}
 
 
 .section h2{
