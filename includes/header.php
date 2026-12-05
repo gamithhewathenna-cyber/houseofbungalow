@@ -71,6 +71,10 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=39614423908148518&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<?php if (setting('nl_klaviyo_company_id')): ?>
+<!-- Klaviyo onsite tracking (admin > Newsletter > Sign-up Form) -->
+<script async type="text/javascript" src="https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=<?= e(setting('nl_klaviyo_company_id')) ?>"></script>
+<?php endif; ?>
 <?php
   // Current page's filename (without .php), used to look up its SEO
   // overrides. CURRENT_PAGE_FILE is set by seo-router.php when a page is

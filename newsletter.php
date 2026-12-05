@@ -42,9 +42,6 @@ $nl_hero_image = asset(setting('nl_hero_image', 'assets/img/below.jpg'));
     </div>
   </div>
 </section>
-<?php if (setting('nl_klaviyo_company_id')): ?>
-<script type="text/javascript" async src="https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=<?= e(setting('nl_klaviyo_company_id')) ?>"></script>
-<?php endif; ?>
 <?php endif; ?>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

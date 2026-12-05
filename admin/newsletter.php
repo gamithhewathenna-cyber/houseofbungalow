@@ -112,7 +112,7 @@ include __DIR__ . '/layout.php';
   <div class="tab-panel settings-group<?= $activeTab === $group ? ' active' : '' ?>" data-tab="<?= e($group) ?>">
     <h3><?= e($tabs[$group]) ?></h3>
     <?php if ($group === 'embed'): ?>
-      <p class="group-help">In Klaviyo, open your sign-up form and get its <strong>universal embed code</strong> - a short snippet like <code>&lt;div class="klaviyo-form-XXXXXX"&gt;&lt;/div&gt;</code>. Paste that exact snippet into "Sign-up form embed code" below. You'll also need your Klaviyo <strong>Company ID / Public API Key</strong> (Klaviyo &gt; Settings &gt; API Keys) so the form actually loads on the page.</p>
+      <p class="group-help">In Klaviyo, open your sign-up form and get its <strong>universal embed code</strong> - a short snippet like <code>&lt;div class="klaviyo-form-XXXXXX"&gt;&lt;/div&gt;</code>. Paste that exact snippet into "Sign-up form embed code" below. You'll also need your Klaviyo <strong>Company ID / Public API Key</strong> (Klaviyo &gt; Settings &gt; API Keys) so the form actually loads on the page. Once set, this also switches on Klaviyo's onsite tracking script sitewide (every page, not just this one) so Klaviyo can track visitors across the whole site.</p>
     <?php endif; ?>
     <form method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
