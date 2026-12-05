@@ -73,7 +73,7 @@ src="https://www.facebook.com/tr?id=39614423908148518&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 <?php if (setting('nl_klaviyo_company_id')): ?>
 <!-- Klaviyo onsite tracking (admin > Newsletter > Sign-up Form) -->
-<script type="text/javascript" async src="https://static.klaviyo.com/onsite/js/<?= e(setting('nl_klaviyo_company_id')) ?>/klaviyo.js"></script>
+<script async type="text/javascript" src="https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=<?= e(setting('nl_klaviyo_company_id')) ?>"></script>
 <?php endif; ?>
 <?php
   // Current page's filename (without .php), used to look up its SEO
