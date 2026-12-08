@@ -193,7 +193,7 @@ body.has-ticker .site-header{top:var(--ticker-h,0px);}
   flex-direction:column;
   align-items:center;
   gap:35px;
-  padding:140px 24px 60px;
+  padding:calc(160px + var(--ticker-h,0px)) 24px 60px;
 }
 @media (max-width:640px){
   .mobile-menu{width:80%;min-width:0;}
