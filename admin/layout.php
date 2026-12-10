@@ -51,6 +51,7 @@ $systemNav = [
     ['href' => 'users.php',             'label' => 'Admin Users',      'icon' => 'users', 'area' => 'admin'],
     ['href' => 'activity.php',          'label' => 'Activity Log',     'icon' => 'calendar', 'area' => 'admin'],
     ['href' => 'account.php',           'label' => 'Account',          'icon' => 'user', 'area' => null],
+    ['href' => 'userguide.php',         'label' => 'User Guide',       'icon' => 'question', 'area' => null],
 ];
 
 // Pages created from a template (admin > Page Templates) - up to 2, each
@@ -217,6 +218,7 @@ function nav_link(array $item, string $current, array $pageVisibility = []): voi
   <div class="topbar">
     <h1><?= e($page_title) ?></h1>
     <div class="topbar-right">
+      <a href="userguide.php" target="_blank" class="btn btn-ghost">User Guide</a>
       <a href="../index.php" target="_blank" class="btn btn-ghost">View Site ↗</a>
       <span class="who">
         <?= e(current_admin()['username']) ?>

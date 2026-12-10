@@ -342,6 +342,40 @@ td input[type=text]{margin-top:0;}
 .tab-panel{display:none;}
 .tab-panel.active{display:block;}
 
+/* ---- User Guide ---- */
+.panel:has(.guide-page){max-width:1200px;}
+.guide-intro{background:#faf6f0;border:1px solid #e0d3c4;border-radius:10px;padding:18px 20px;margin-bottom:26px;}
+.guide-intro p{margin:0 0 8px;font-size:13.5px;line-height:1.6;}
+.guide-intro p:last-child{margin-bottom:0;}
+.guide-toc{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-bottom:34px;}
+.guide-toc h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#9a8f84;}
+.guide-toc ul{margin:0;padding:0;list-style:none;}
+.guide-toc li{margin-bottom:5px;}
+.guide-toc a{color:var(--ink);text-decoration:none;font-size:13px;}
+.guide-toc a:hover{color:var(--maroon);text-decoration:underline;}
+.guide-section{margin-bottom:46px;padding-top:10px;border-top:1px solid var(--line);}
+.guide-section:first-of-type{border-top:0;}
+.guide-section h2{font-size:19px;margin:0 0 6px;color:var(--maroon);}
+.guide-section h3{font-size:14.5px;margin:22px 0 8px;}
+.guide-section p{font-size:13.5px;line-height:1.65;color:#4a4540;}
+.guide-section ol,.guide-section ul{font-size:13.5px;line-height:1.7;color:#4a4540;padding-left:22px;}
+.guide-section li{margin-bottom:4px;}
+.guide-page-ref{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:14px 0;}
+.guide-page-ref h3{margin-top:0;}
+.guide-tip{background:#eef5ee;border:1px solid #cfe6cf;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:13px;color:#2e6b34;}
+.guide-tip strong{color:#204e24;}
+.guide-mockup{background:#fcfaf7;border:1px dashed #cdbfae;border-radius:8px;padding:16px 18px;margin:14px 0;}
+.guide-mockup-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#9a8f84;margin-bottom:10px;}
+.guide-back-top{display:inline-block;margin-top:10px;font-size:12px;color:#9a8f84;text-decoration:none;}
+.guide-back-top:hover{color:var(--maroon);}
+
+@media(max-width:900px){
+  .guide-toc{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:600px){
+  .guide-toc{grid-template-columns:1fr;}
+}
+
 @media(max-width:760px){
   .admin-body{flex-direction:column;}
   .sidebar{width:100%;flex-direction:row;flex-wrap:wrap;}
