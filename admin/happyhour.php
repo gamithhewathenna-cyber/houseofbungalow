@@ -21,6 +21,36 @@ $visibilitySections = [
 // and Intro always stay fixed at the top, so they're left out of this list.
 $sectionOrderKeys = ['hh_gallery', 'hh_menu', 'hh_guest'];
 
+// ---- Export one category's menu items as a CSV (admin > Happy Hour > Menu) ----
+if (($_GET['export_menu_csv'] ?? '') === '1' && isset($_GET['cat'])) {
+    $exportCatId = (int) $_GET['cat'];
+    $exportCatStmt = db()->prepare('SELECT * FROM blocks WHERE id=? AND block_type=?');
+    $exportCatStmt->execute([$exportCatId, $catBlockType]);
+    $exportCat = $exportCatStmt->fetch();
+    if ($exportCat) {
+        $exportItemsStmt = db()->prepare('SELECT * FROM blocks WHERE block_type=? ORDER BY sort ASC, id ASC');
+        $exportItemsStmt->execute(['hh_menu_item_' . $exportCatId]);
+        $exportTypeLabels = ['' => 'Menu Item', 'heading' => 'Section Header', 'title' => 'Page Title', 'line' => 'Plain Line', 'note' => 'Footnote'];
+        $exportSlug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($exportCat['title'])), '-') ?: 'menu';
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $exportSlug . '-menu.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Type', 'Title', 'Price', 'Description', 'Order']);
+        foreach ($exportItemsStmt->fetchAll() as $exportItem) {
+            fputcsv($out, [
+                $exportTypeLabels[$exportItem['link_url']] ?? 'Menu Item',
+                $exportItem['title'],
+                $exportItem['subtitle'],
+                $exportItem['body'],
+                (int) $exportItem['sort'],
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
+}
+
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check()) {
@@ -141,6 +171,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: happyhour.php?tab=menu&cat=' . $catId . '&saved=1'); exit;
             }
 
+            // ---- Import one category's menu items from a CSV ----
+            // Fully replaces every row currently in this category with the
+            // rows from the file - no Category column needed, since the
+            // category is whichever one this upload form was submitted from.
+            if ($action === 'import_category_csv') {
+                $catId = (int) ($_POST['cat'] ?? 0);
+                if (empty($_FILES['menu_csv']['tmp_name']) || $_FILES['menu_csv']['error'] !== UPLOAD_ERR_OK) {
+                    $error = 'Choose a CSV file to upload first.';
+                } else {
+                    $handle = fopen($_FILES['menu_csv']['tmp_name'], 'r');
+                    if ($handle === false) {
+                        $error = 'Could not read that file.';
+                    } else {
+                        // Skip a UTF-8 BOM if Excel added one when saving as CSV.
+                        if (fread($handle, 3) !== "\xEF\xBB\xBF") { rewind($handle); }
+
+                        $header = fgetcsv($handle);
+                        if ($header === false) {
+                            $error = 'That file looks empty.';
+                            fclose($handle);
+                        } else {
+                            // A few friendlier header spellings are accepted for the
+                            // "Title" column, to match the example spreadsheets.
+                            $headerAliases = ['item / heading' => 'title', 'item/heading' => 'title', 'item' => 'title', 'name' => 'title', 'desc' => 'description'];
+                            $header = array_map(function ($h) use ($headerAliases) {
+                                $h = strtolower(trim((string) $h));
+                                return $headerAliases[$h] ?? $h;
+                            }, $header);
+                            $col = array_flip($header);
+                            $need = ['type', 'title', 'price', 'description', 'order'];
+                            $missing = array_values(array_diff($need, array_keys($col)));
+                            if ($missing) {
+                                $error = 'That CSV is missing column(s): ' . implode(', ', $missing) . '. The header row must read: Type, Title (or "Item / Heading"), Price, Description, Order.';
+                                fclose($handle);
+                            } else {
+                                $items = [];
+                                while (($row = fgetcsv($handle)) !== false) {
+                                    if (!array_filter($row, fn($v) => trim((string) $v) !== '')) continue;
+                                    $type = menu_type_from_label((string) ($row[$col['type']] ?? ''));
+                                    $items[] = [
+                                        'type'  => $type,
+                                        'title' => trim($row[$col['title']] ?? ''),
+                                        'price' => ltrim(trim((string) ($row[$col['price']] ?? '')), '$'),
+                                        'desc'  => trim($row[$col['description']] ?? ''),
+                                        'sort'  => (int) ($row[$col['order']] ?? 0),
+                                    ];
+                                }
+                                fclose($handle);
+
+                                if (!$items) {
+                                    $error = 'No usable rows found in that file.';
+                                } else {
+                                    $blockType = 'hh_menu_item_' . $catId;
+                                    db()->prepare('DELETE FROM blocks WHERE block_type=?')->execute([$blockType]);
+                                    $ins = db()->prepare('INSERT INTO blocks (block_type,title,subtitle,body,link_url,sort,active) VALUES (?,?,?,?,?,?,1)');
+                                    foreach ($items as $i => $item) {
+                                        $sort = $item['sort'] ?: (($i + 1) * 10);
+                                        $ins->execute([$blockType, $item['title'], $item['price'], $item['desc'], $item['type'], $sort]);
+                                    }
+                                    header('Location: happyhour.php?tab=menu&cat=' . $catId . '&imported=' . count($items)); exit;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // ---- Gallery ----
             if ($action === 'save_gallery') {
                 foreach (($_POST['g_sort'] ?? []) as $id => $sort) {
@@ -247,6 +344,7 @@ $page_title = 'Happy Hour';
 include __DIR__ . '/layout.php';
 ?>
 <?php if ($error): ?><div class="alert err"><?= e($error) ?></div><?php endif; ?>
+<?php if (isset($_GET['imported'])): ?><div class="alert ok">Imported <?= (int) $_GET['imported'] ?> menu row(s) from the CSV.</div><?php endif; ?>
 
 <div class="tab-nav">
   <?php foreach ($tabs as $key => $label): ?>
@@ -417,6 +515,24 @@ include __DIR__ . '/layout.php';
             <input type="hidden" name="id" value="<?= $item['id'] ?>">
           </form>
         <?php endforeach; ?>
+
+        <div class="panel-callout" style="margin-top:24px;background:#faf6f0;border:1px solid #e0d3c4;border-radius:10px;padding:16px 18px;">
+          <h3 style="margin-top:0;font-size:14px;">Import / Export CSV for <?= e($cat['title']) ?></h3>
+          <p class="group-help">
+            <a class="btn btn-sm btn-ghost" href="happyhour.php?export_menu_csv=1&amp;cat=<?= $catId ?>">Export <?= e($cat['title']) ?> as CSV</a>
+            - downloads every row above exactly as it is now, ready to edit and re-upload below (or just as a backup).
+          </p>
+          <p class="group-help">Upload a CSV just for this one category - it <strong>replaces every row above</strong> with the rows in the file. Header row must read exactly: <strong>Type, Title, Price, Description, Order</strong> (no Category column needed - every row goes into <?= e($cat['title']) ?>). Upload a separate file per category, one at a time. The Type column accepts: <strong>Menu Item</strong> (or leave blank), <strong>Section Header</strong>, <strong>Page Title</strong>, <strong>Plain Line</strong>, or <strong>Footnote</strong>.</p>
+          <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input type="hidden" name="action" value="import_category_csv">
+            <input type="hidden" name="cat" value="<?= $catId ?>">
+            <div class="row-actions">
+              <input type="file" name="menu_csv" accept=".csv,text/csv">
+              <button class="btn btn-sm" onclick="return confirm('This will REPLACE all menu items in &quot;<?= e(addslashes($cat['title'])) ?>&quot; with the rows in this file. Continue?')">Import CSV</button>
+            </div>
+          </form>
+        </div>
 
         <h3 style="margin-top:24px;font-size:14px;">Add a Row to <?= e($cat['title']) ?></h3>
         <form method="post">

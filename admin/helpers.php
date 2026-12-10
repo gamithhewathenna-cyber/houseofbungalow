@@ -138,6 +138,34 @@ function save_setting(string $key, ?string $value): void
 }
 
 /**
+ * Maps a CSV "Type" cell to the internal type code, accepting the plain
+ * internal word (heading/title/line/note) as well as friendlier labels
+ * (e.g. "Section Header", "Page Title", "Footnote", "Menu Item"). Anything
+ * unrecognised - or a blank cell - is treated as a normal menu item. Shared
+ * by every page's Menu Import/Export CSV feature.
+ */
+function menu_type_from_label(string $label): string
+{
+    $key = strtolower(trim($label));
+    $map = [
+        ''                => '',
+        'item'            => '',
+        'menu item'       => '',
+        'dish'            => '',
+        'heading'         => 'heading',
+        'section header'  => 'heading',
+        'section heading' => 'heading',
+        'title'           => 'title',
+        'page title'      => 'title',
+        'line'            => 'line',
+        'plain line'      => 'line',
+        'note'            => 'note',
+        'footnote'        => 'note',
+    ];
+    return $map[$key] ?? '';
+}
+
+/**
  * The required crop aspect ratio ("W:H") for a given settings image key,
  * matching the CSS box that image actually renders into on the live site.
  * Returns '' for logos/illustrations that must keep their natural shape —
