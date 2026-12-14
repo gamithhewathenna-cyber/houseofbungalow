@@ -233,5 +233,8 @@ function crop_ratio_for_key(string $key): string
     if (substr($key, -11) === '_hero_image') {
         return '16:9';
     }
+    if (substr($key, -14) === '_feature_image') {
+        return '3:2';
+    }
     return '';
 }

@@ -166,6 +166,31 @@ $__PREFIX___sections = [
 </section>
 <?php
     },
+    '__PREFIX___feature' => function (): void {
+        if (!section_visible('__PREFIX___feature') || !setting('__PREFIX___feature_heading')) return;
+        ?>
+<section class="split-section reveal">
+  <div class="container">
+    <div class="split-grid">
+      <div class="split-copy">
+        <?php if (setting('__PREFIX___feature_eyebrow')): ?><p class="eyebrow"><?= e(setting('__PREFIX___feature_eyebrow')) ?></p><?php endif; ?>
+        <h2><?= e(setting('__PREFIX___feature_heading')) ?></h2>
+        <?php if (setting('__PREFIX___feature_p1')): ?><p><?= enl(setting('__PREFIX___feature_p1')) ?></p><?php endif; ?>
+        <?php if (setting('__PREFIX___feature_p2')): ?><p><?= enl(setting('__PREFIX___feature_p2')) ?></p><?php endif; ?>
+        <?php if (setting('__PREFIX___feature_btn_label')): ?>
+          <div class="btn-wrap">
+            <a class="link-underline" href="<?= e(url(setting('__PREFIX___feature_btn_url', '#'))) ?>"><?= e(setting('__PREFIX___feature_btn_label')) ?></a>
+          </div>
+        <?php endif; ?>
+      </div>
+      <div class="split-media">
+        <img loading="lazy" decoding="async" src="<?= e(asset(setting('__PREFIX___feature_image', 'assets/img/restaurant.jpg'))) ?>" alt="<?= e(setting('__PREFIX___feature_heading')) ?>">
+      </div>
+    </div>
+  </div>
+</section>
+<?php
+    },
     '__PREFIX___summary' => function (): void {
         if (!section_visible('__PREFIX___summary')) return;
         ?>

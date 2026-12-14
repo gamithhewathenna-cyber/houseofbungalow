@@ -7,17 +7,19 @@ $fieldGroups = [
     'hero'      => ['__PREFIX___hero_image', '__PREFIX___hero_image_mobile'],
     'intro'     => ['__PREFIX___heading', '__PREFIX___subheading', '__PREFIX___lede', '__PREFIX___p1', '__PREFIX___p2', '__PREFIX___p3', '__PREFIX___date', '__PREFIX___btn1_label', '__PREFIX___btn1_url', '__PREFIX___btn2_label', '__PREFIX___btn2_url'],
     'menu'      => ['__PREFIX___menu_heading', '__PREFIX___menu_lede', '__PREFIX___menu_pdf', '__PREFIX___menu_footnote', '__PREFIX___menu_btn_url'],
+    'feature'   => ['__PREFIX___feature_eyebrow', '__PREFIX___feature_heading', '__PREFIX___feature_p1', '__PREFIX___feature_p2', '__PREFIX___feature_btn_label', '__PREFIX___feature_btn_url', '__PREFIX___feature_image'],
     'summary'   => ['__PREFIX___summary_heading', '__PREFIX___summary_subheading', '__PREFIX___summary_p1', '__PREFIX___summary_date', '__PREFIX___summary_btn_label', '__PREFIX___summary_btn_url'],
 ];
 $visibilitySections = [
     '__PREFIX___hero'    => 'Hero',
     '__PREFIX___intro'   => 'Top Intro',
     '__PREFIX___menu'    => 'The Set Menu',
+    '__PREFIX___feature' => 'Feature Section',
     '__PREFIX___summary' => 'Closing Summary',
 ];
 // Reorderable content sections (admin > Section Order, admins only) - Hero
 // and Intro always stay fixed at the top.
-$sectionOrderKeys = ['__PREFIX___menu', '__PREFIX___summary'];
+$sectionOrderKeys = ['__PREFIX___menu', '__PREFIX___feature', '__PREFIX___summary'];
 $catType = '__PREFIX___sitting_cat';
 
 $error = '';
@@ -217,6 +219,7 @@ $tabs = [
     'intro'     => 'Top Intro',
     'menu'      => 'Set Menu Settings',
     'dishes'    => 'Sittings & Dishes',
+    'feature'   => 'Feature Section',
     'summary'   => 'Closing Summary',
     'visibility' => 'Section Visibility',
 ];
@@ -290,6 +293,9 @@ include __DIR__ . '/layout.php';
     <h3><?= e($tabs[$group]) ?></h3>
     <?php if ($group === 'menu'): ?>
       <p class="group-help">This heading/intro/PDF/footnote sit above and around the sittings below - add the actual sittings and their dishes under the "Sittings &amp; Dishes" tab. "Booking link" is the fallback used when a sitting doesn't have its own link set.</p>
+    <?php endif; ?>
+    <?php if ($group === 'feature'): ?>
+      <p class="group-help">An optional promo block with text on one side and a photo on the other - handy for calling out something like "Friday &amp; Saturday" or a special add-on. Leave the heading empty and it won't show (see Section Visibility to hide it outright). Use Section Order to move it above or below the Set Menu / Closing Summary.</p>
     <?php endif; ?>
     <form method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">

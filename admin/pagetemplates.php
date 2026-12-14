@@ -39,12 +39,20 @@ function event_page_template_fields(): array
         'menu_footnote' => ['Please let us know of any allergies or dietary requirements.', 'Set Menu Settings - footnote', 'text', 16],
         'menu_btn_url'  => ['reserve.php', 'Set Menu Settings - fallback booking link (used when a sitting has no link of its own)', 'text', 17],
 
-        'summary_heading'    => ['We Look Forward To Welcoming You', 'Closing Summary - heading', 'text', 18],
-        'summary_subheading' => ['', 'Closing Summary - subheading (optional)', 'text', 19],
-        'summary_p1'         => ['Add a closing paragraph here.', 'Closing Summary - paragraph', 'textarea', 20],
-        'summary_date'       => ['Add the event date here', 'Closing Summary - date line', 'text', 21],
-        'summary_btn_label'  => ['BOOK NOW', 'Closing Summary - button label', 'text', 22],
-        'summary_btn_url'    => ['reserve.php', 'Closing Summary - button URL', 'text', 23],
+        'feature_eyebrow'   => ['', 'Feature Section - small label above the heading (optional)', 'text', 18],
+        'feature_heading'   => ['', 'Feature Section - heading', 'text', 19],
+        'feature_p1'        => ['', 'Feature Section - paragraph 1', 'textarea', 20],
+        'feature_p2'        => ['', 'Feature Section - paragraph 2 (optional)', 'textarea', 21],
+        'feature_btn_label' => ['', 'Feature Section - button label (optional)', 'text', 22],
+        'feature_btn_url'   => ['reserve.php', 'Feature Section - button URL', 'text', 23],
+        'feature_image'     => ['', 'Feature Section - image', 'image', 24],
+
+        'summary_heading'    => ['We Look Forward To Welcoming You', 'Closing Summary - heading', 'text', 25],
+        'summary_subheading' => ['', 'Closing Summary - subheading (optional)', 'text', 26],
+        'summary_p1'         => ['Add a closing paragraph here.', 'Closing Summary - paragraph', 'textarea', 27],
+        'summary_date'       => ['Add the event date here', 'Closing Summary - date line', 'text', 28],
+        'summary_btn_label'  => ['BOOK NOW', 'Closing Summary - button label', 'text', 29],
+        'summary_btn_url'    => ['reserve.php', 'Closing Summary - button URL', 'text', 30],
     ];
 }
 
