@@ -98,25 +98,24 @@ function event_page_remnant_exists(string $pageKey): bool
 }
 
 /**
- * Writes the two new PHP files, seeds its settings + seo_meta rows, and
- * registers it in custom_pages. Returns true on success, or an error
- * string. Rolls back any file it already wrote if a later step fails.
+ * Renders the Event Page template's two PHP files for one page (substituting
+ * its prefix/key/label into the shared template source) and writes them to
+ * disk, overwriting whatever is already at that path. Used both when a page
+ * is first created and when "Update Pages" re-stamps existing pages onto a
+ * newer copy of the template - the template files hold no page content
+ * (that all lives in the settings/blocks tables), so overwriting them never
+ * touches anything the admin has actually typed in. Returns true on
+ * success, or an error string.
  */
-function create_event_page(string $pageKey, string $label)
+function write_event_page_files(string $pageKey, string $label)
 {
     $pageTemplatePath = APP_ROOT . '/templates/event-page/page.php';
     $adminTemplatePath = APP_ROOT . '/templates/event-page/admin.php';
     if (!is_file($pageTemplatePath) || !is_file($adminTemplatePath)) {
         return 'The Event Page template is missing from the server (templates/event-page/) - re-upload it and try again.';
     }
-
-    $pageDest = APP_ROOT . '/' . $pageKey . '.php';
-    $adminDest = APP_ROOT . '/admin/' . $pageKey . '.php';
-    if (file_exists($pageDest) || file_exists($adminDest)) {
-        return 'A file already exists at that location on the server.';
-    }
     if (!is_writable(APP_ROOT) || !is_writable(APP_ROOT . '/admin')) {
-        return 'This server does not allow the admin panel to create new files here. Ask your host to grant write permission to the site folder.';
+        return 'This server does not allow the admin panel to write files here. Ask your host to grant write permission to the site folder.';
     }
 
     // Safe to embed inside the generated file's single-quoted PHP strings -
@@ -130,12 +129,34 @@ function create_event_page(string $pageKey, string $label)
     $pageContent = str_replace($find, $replace, file_get_contents($pageTemplatePath));
     $adminContent = str_replace($find, $replace, file_get_contents($adminTemplatePath));
 
+    $pageDest = APP_ROOT . '/' . $pageKey . '.php';
+    $adminDest = APP_ROOT . '/admin/' . $pageKey . '.php';
     if (file_put_contents($pageDest, $pageContent) === false) {
-        return 'Could not write the new page file.';
+        return 'Could not write the page file.';
     }
     if (file_put_contents($adminDest, $adminContent) === false) {
-        @unlink($pageDest);
-        return 'Could not write the new admin file.';
+        return 'Could not write the admin file.';
+    }
+
+    return true;
+}
+
+/**
+ * Writes the two new PHP files, seeds its settings + seo_meta rows, and
+ * registers it in custom_pages. Returns true on success, or an error
+ * string. Rolls back any file it already wrote if a later step fails.
+ */
+function create_event_page(string $pageKey, string $label)
+{
+    $pageDest = APP_ROOT . '/' . $pageKey . '.php';
+    $adminDest = APP_ROOT . '/admin/' . $pageKey . '.php';
+    if (file_exists($pageDest) || file_exists($adminDest)) {
+        return 'A file already exists at that location on the server.';
+    }
+
+    $written = write_event_page_files($pageKey, $label);
+    if ($written !== true) {
+        return $written;
     }
 
     try {
@@ -157,6 +178,55 @@ function create_event_page(string $pageKey, string $label)
     }
 
     return true;
+}
+
+/**
+ * Re-stamps every existing "Event Page" custom page onto the current copy
+ * of templates/event-page/{page.php,admin.php}, and adds any settings
+ * fields the template has gained since that page was created (or last
+ * updated) - e.g. a brand-new section added to the template. Never touches
+ * a field that already exists for that page, so nothing the admin has
+ * already written (text, images) is ever changed or lost. Returns a list
+ * of per-page result strings.
+ */
+function update_all_event_pages(): array
+{
+    $results = [];
+    $pages = db()->query("SELECT page_key, label FROM custom_pages WHERE template = 'event-page' ORDER BY created_at ASC")->fetchAll();
+
+    $fields = event_page_template_fields();
+    foreach ($pages as $p) {
+        $pageKey = $p['page_key'];
+        $written = write_event_page_files($pageKey, $p['label']);
+        if ($written !== true) {
+            $results[] = ['label' => $p['label'], 'ok' => false, 'message' => $written];
+            continue;
+        }
+
+        $existingStmt = db()->prepare('SELECT skey FROM settings WHERE section = ?');
+        $existingStmt->execute([$pageKey . '_page']);
+        $existing = array_flip($existingStmt->fetchAll(PDO::FETCH_COLUMN));
+
+        $added = 0;
+        $ins = db()->prepare('INSERT INTO settings (skey, svalue, section, label, field_type, sort) VALUES (?,?,?,?,?,?)');
+        foreach ($fields as $suffix => $f) {
+            $skey = $pageKey . '_' . $suffix;
+            if (isset($existing[$skey])) {
+                continue;
+            }
+            [$default, $flabel, $ftype, $sort] = $f;
+            $ins->execute([$skey, $default, $pageKey . '_page', $flabel, $ftype, $sort]);
+            $added++;
+        }
+
+        $results[] = [
+            'label' => $p['label'],
+            'ok' => true,
+            'message' => $added > 0 ? "{$added} new field" . ($added === 1 ? '' : 's') . ' added.' : 'already up to date.',
+        ];
+    }
+
+    return $results;
 }
 
 function delete_custom_page(string $pageKey): void
@@ -232,6 +302,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     header('Location: pagetemplates.php?deleted=1'); exit;
                 }
             }
+            if ($action === 'update_pages') {
+                $results = update_all_event_pages();
+                $failed = array_filter($results, fn($r) => !$r['ok']);
+                if ($failed) {
+                    $error = 'Some pages could not be updated - ' . implode(' ', array_map(fn($r) => '"' . $r['label'] . '": ' . $r['message'], $failed));
+                } else {
+                    header('Location: pagetemplates.php?updated=1'); exit;
+                }
+            }
         } catch (RuntimeException $ex) {
             $error = $ex->getMessage();
         }
@@ -246,12 +325,23 @@ include __DIR__ . '/layout.php';
 <?php if ($error): ?><div class="alert err"><?= e($error) ?></div><?php endif; ?>
 <?php if (isset($_GET['created'])): ?><div class="alert ok">Page created - it's live now and appears in the sidebar. Open it to fill in the placeholder text and images.</div><?php endif; ?>
 <?php if (isset($_GET['deleted'])): ?><div class="alert ok">That page, and everything in it, has been deleted.</div><?php endif; ?>
+<?php if (isset($_GET['updated'])): ?><div class="alert ok">All custom pages have been refreshed to match the current template. If the template gained a new section, open a page's own admin section to find and fill it in - existing text, images and menu items were left exactly as they were.</div><?php endif; ?>
 
 <div class="panel-callout" style="background:#faf6f0;border:1px solid #e0d3c4;border-radius:10px;padding:18px 20px;margin-bottom:24px;">
   <p class="group-help" style="margin:0;">Create a brand-new page straight from the admin panel, built from a ready-made layout (currently just <strong>"Event Page"</strong> - a top intro, a Set Menu with up to as many "sittings" as you like (e.g. "5:30 PM Sitting" / "7:30 PM Sitting"), each with its own price, dishes and optional add-ons, and a closing summary). You can have up to <strong><?= CUSTOM_PAGE_LIMIT ?> custom pages</strong> at a time. Every field starts empty or with a short placeholder, so open the new page's own admin section straight away to fill it in and upload real photos.</p>
 </div>
 
-<h3>Your Custom Pages (<?= count($pages) ?> of <?= CUSTOM_PAGE_LIMIT ?>)</h3>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+  <h3 style="margin:0;">Your Custom Pages (<?= count($pages) ?> of <?= CUSTOM_PAGE_LIMIT ?>)</h3>
+  <?php if ($pages): ?>
+    <form method="post" class="inline-form">
+      <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+      <input type="hidden" name="action" value="update_pages">
+      <button class="btn btn-sm btn-ghost" onclick="return confirm('Re-apply the current Event Page template to every custom page listed below? This adds any new sections/fields the template has gained and refreshes their code - it never changes any text, images or menu items you\'ve already entered.')">Update Pages</button>
+    </form>
+  <?php endif; ?>
+</div>
+<p class="group-help" style="margin-top:4px;">Made a change to the Event Page template itself (e.g. added a new section)? Click <strong>Update Pages</strong> to apply it to every page below at once, without touching their existing content.</p>
 <?php if (!$pages): ?>
   <p class="group-help">None yet - create your first one below.</p>
 <?php else: ?>
