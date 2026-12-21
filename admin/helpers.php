@@ -215,6 +215,8 @@ function crop_ratio_for_key(string $key): string
         'reserve_happyhour_image' => '3:2',
         'reserve_vip_image'       => '3:2',
         'nl_image'                => '3:2',
+        'nye_photo1_image'        => '3:2',
+        'nye_photo2_image'        => '3:2',
 
         // Square photos (.trio-item, aspect-ratio 1:1)
         'below_cocktails_image1'  => '1:1',
