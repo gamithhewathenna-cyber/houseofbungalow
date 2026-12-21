@@ -1653,7 +1653,7 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 /* ------------------------------------------------------------------ */
 /* NYE 2027 page                                                       */
 /* ------------------------------------------------------------------ */
-.nye-hero .nye-date-line{text-align:center;margin-bottom:6px;}
+.nye-hero .nye-date-line{text-align:center;margin-bottom:6px;font-weight:700;}
 .nye-eyebrow{
   font-family:var(--sans);font-weight:700;font-size:13px;letter-spacing:1.5px;
   text-transform:uppercase;color:var(--maroon);margin:0 0 10px;text-align:center;
