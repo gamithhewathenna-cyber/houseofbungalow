@@ -1651,6 +1651,88 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 }
 
 /* ------------------------------------------------------------------ */
+/* NYE 2027 page                                                       */
+/* ------------------------------------------------------------------ */
+.nye-hero .nye-date-line{text-align:center;margin-bottom:6px;}
+.nye-eyebrow{
+  font-family:var(--sans);font-weight:700;font-size:13px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--maroon);margin:0 0 10px;text-align:center;
+}
+.nye-eyebrow-light{color:#fff;}
+
+.nye-photos{padding:40px 0;}
+.nye-photos-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1200px;margin:0 auto;}
+.nye-photo{margin:0;}
+.nye-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;display:block;}
+.nye-photo figcaption{
+  font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:1px;
+  text-transform:uppercase;color:var(--ink-mute);margin-top:12px;text-align:center;
+}
+
+.nye-pick{text-align:center;}
+.nye-pick h2{font-family:var(--serif);font-weight:300;font-size:36px;color:var(--ink);margin:0 0 34px;}
+.nye-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1100px;margin:0 auto;text-align:left;}
+.nye-pick-card{border:1px solid #e0d3c4;border-radius:16px;padding:28px 24px;background:#faf6f0;}
+.nye-pick-eyebrow{
+  font-family:var(--sans);font-weight:700;font-size:11px;letter-spacing:1.3px;
+  text-transform:uppercase;color:var(--maroon);margin:0 0 8px;
+}
+.nye-pick-card h3{font-family:var(--serif);font-weight:400;font-size:24px;color:var(--ink);margin:0 0 10px;}
+.nye-pick-card p{font-family:var(--sans);font-weight:300;font-size:15px;line-height:1.55;color:var(--ink-soft);margin:0;}
+
+.nye-split{display:grid;grid-template-columns:1fr 1fr;}
+.nye-split-col{padding:70px 46px;}
+.nye-split-col--dinner{background:#ede1d2;}
+.nye-split-col--below{background:var(--maroon);color:#fff;}
+.nye-split-col--below h2,.nye-split-col--below .nye-eyebrow{color:#fff;}
+.nye-split-col--below p{color:rgba(255,255,255,.85);}
+.nye-split-inner{max-width:480px;margin:0 auto;}
+.nye-split-col h2{font-family:var(--serif);font-weight:300;font-size:30px;margin:0 0 14px;}
+.nye-split-col p{font-family:var(--sans);font-weight:300;font-size:15px;line-height:1.6;color:var(--ink-soft);margin:0 0 14px;}
+.nye-bullets{margin:0 0 20px;padding-left:18px;font-family:var(--sans);font-weight:300;font-size:14px;line-height:1.7;}
+.nye-bullets li{margin-bottom:4px;}
+
+.nye-card-stack{display:flex;flex-direction:column;gap:18px;margin-top:10px;}
+.nye-card{border-radius:14px;padding:22px 24px;background:rgba(255,255,255,.6);}
+.nye-split-col--below .nye-card{background:rgba(255,255,255,.08);}
+.nye-card h3{font-family:var(--serif);font-weight:400;font-size:19px;margin:0 0 12px;}
+.nye-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;}
+.nye-card-head h3{margin:0;}
+.nye-card-price{font-family:var(--sans);font-weight:700;font-size:15px;}
+.nye-card-dishes{font-family:var(--sans);font-weight:300;font-size:13.5px;line-height:1.6;margin:0 0 14px;}
+.nye-card-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.nye-card-actions .link-underline{font-size:13px;padding:7px 14px;}
+.nye-pdf-link{font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.5px;text-decoration:underline;color:inherit;}
+.nye-card-note{font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.5px;text-transform:uppercase;margin:0 0 8px;}
+.nye-ticket-slots{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:8px;}
+.nye-ticket-slots li{
+  display:flex;justify-content:space-between;gap:12px;font-family:var(--sans);font-size:14px;
+  border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:8px;
+}
+.nye-split-col--dinner .nye-ticket-slots li{border-bottom-color:rgba(0,0,0,.1);}
+.nye-ticket-time{font-weight:700;}
+.nye-ticket-label{opacity:.85;}
+
+.nye-band .nye-timeline{
+  display:flex;flex-wrap:wrap;justify-content:center;margin:34px auto 10px;max-width:1100px;
+}
+.nye-timeline-step{flex:1 1 180px;text-align:center;padding:0 18px;border-left:1px solid rgba(255,255,255,.2);}
+.nye-timeline-step:first-child{border-left:0;}
+.nye-timeline-time{display:block;font-family:var(--serif);font-weight:300;font-size:22px;color:#fff;margin-bottom:6px;}
+.nye-timeline-label{display:block;font-family:var(--sans);font-weight:300;font-size:13px;color:rgba(255,255,255,.75);}
+
+.nye-closing{text-align:center;}
+.nye-closing h2{font-family:var(--serif);font-weight:300;font-size:38px;color:var(--ink);margin:0 0 14px;}
+
+@media (max-width:760px){
+  .nye-split{grid-template-columns:1fr;}
+  .nye-split-col{padding:50px 28px;}
+  .nye-photos-grid{grid-template-columns:1fr;gap:18px;}
+  .nye-pick-grid{grid-template-columns:1fr;}
+  .nye-timeline-step{flex:1 1 45%;border-left:0;margin-bottom:18px;}
+}
+
+/* ------------------------------------------------------------------ */
 /* Responsive                                                         */
 /* ------------------------------------------------------------------ */
 @media (max-width:1450px){
