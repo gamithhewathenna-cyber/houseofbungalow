@@ -4,7 +4,7 @@ require_role('content');
 require_once __DIR__ . '/helpers.php';
 
 $fieldGroups = [
-    'intro'   => ['nye_date_line', 'nye_hero_eyebrow', 'nye_hero_heading_l1', 'nye_hero_heading_l2', 'nye_hero_p1', 'nye_hero_btn1_label', 'nye_hero_btn1_url', 'nye_hero_btn2_label', 'nye_hero_btn2_url'],
+    'intro'   => ['nye_hero_image', 'nye_date_line', 'nye_hero_eyebrow', 'nye_hero_heading_l1', 'nye_hero_heading_l2', 'nye_hero_p1', 'nye_hero_btn1_label', 'nye_hero_btn1_url', 'nye_hero_btn2_label', 'nye_hero_btn2_url'],
     'photos'  => ['nye_photo1_image', 'nye_photo1_caption', 'nye_photo2_image', 'nye_photo2_caption'],
     'pick'    => ['nye_pick_heading'],
     'dinner'  => ['nye_dinner_eyebrow', 'nye_dinner_heading', 'nye_dinner_p1', 'nye_dinner_bullets', 'nye_dinner_footnote'],
@@ -267,7 +267,7 @@ include __DIR__ . '/layout.php';
   <div class="tab-panel settings-group<?= $activeTab === $group ? ' active' : '' ?>" data-tab="<?= e($group) ?>">
     <h3><?= e($tabs[$group]) ?></h3>
     <?php if ($group === 'intro'): ?>
-      <p class="group-help">No header photo on this page by design - just the text intro below, plus the site's usual header menu. Leave the two button labels empty to hide that row of buttons.</p>
+      <p class="group-help">Upload a top header image to show a full-width banner at the very top of the page (above the text intro below), plus the site's usual header menu. Leave it empty to show just the text intro with no banner. Leave the two button labels empty to hide that row of buttons.</p>
     <?php endif; ?>
     <form method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">

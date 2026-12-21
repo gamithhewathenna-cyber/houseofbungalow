@@ -13,7 +13,11 @@ $timelineSteps = blocks('nye_timeline_step');
 $faqs          = blocks('nye_faq');
 ?>
 
-<!-- Hero / Intro (text only - no header image, fixed at the top) ------- -->
+<!-- Top header image, then the Hero / Intro content below it ---------- -->
+<?php if (section_visible('nye_hero') && setting('nye_hero_image')): ?>
+<section class="hero" style="background-image:url('<?= e(asset(setting('nye_hero_image'))) ?>');"></section>
+<?php endif; ?>
+
 <?php if (section_visible('nye_hero')): ?>
 <section class="page-hero-intro nye-hero reveal">
   <div class="container">
