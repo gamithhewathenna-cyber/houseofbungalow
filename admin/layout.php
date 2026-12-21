@@ -26,7 +26,7 @@ $mainNav = [
     ['href' => 'happyhour.php',   'label' => 'Happy Hour',         'icon' => 'glass', 'area' => 'content'],
     ['href' => 'brunch.php',      'label' => 'Bottomless Brunch',  'icon' => 'coffee', 'area' => 'content'],
     ['href' => 'dinnerparty.php', 'label' => 'Dinner Party',       'icon' => 'glass', 'area' => 'content'],
-    ['href' => 'nye2027.php',     'label' => "New Year's Eve 2027", 'icon' => 'calendar', 'area' => 'content'],
+    ['href' => 'newyearseve.php', 'label' => "New Year's Eve 2027", 'icon' => 'calendar', 'area' => 'content'],
     ['href' => 'privateevents.php', 'label' => 'Private Events',  'icon' => 'gift',  'area' => 'content'],
     ['href' => 'lineup.php',      'label' => "Week's Line-Up",     'icon' => 'calendar', 'area' => 'content'],
     ['href' => 'popup.php',       'label' => 'Popup Booking',      'icon' => 'popup', 'area' => 'content'],

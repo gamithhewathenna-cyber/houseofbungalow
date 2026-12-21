@@ -247,7 +247,7 @@ function main_nav_items(): array
         ['key' => 'expresslunch',  'label' => 'EXPRESS LUNCH',      'url' => 'expresslunch.php'],
         ['key' => 'brunch',        'label' => 'BOTTOMLESS BRUNCH',  'url' => 'brunch.php'],
         ['key' => 'dinnerparty',   'label' => 'DINNER PARTY',       'url' => 'dinnerparty.php'],
-        ['key' => 'nye2027',       'label' => "NEW YEAR'S EVE",     'url' => 'nye2027.php'],
+        ['key' => 'newyearseve',   'label' => "NEW YEAR'S EVE",     'url' => 'newyearseve.php'],
         ['key' => 'privateevents', 'label' => 'PRIVATE EVENTS',     'url' => 'privateevents.php'],
         ['key' => 'cafe',          'label' => 'CAFÉ',               'url' => 'cafe.php'],
     ];

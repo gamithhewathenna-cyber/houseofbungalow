@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach ($visibilitySections as $vkey => $vlabel) {
                     save_setting($vkey . '_visible', isset($_POST['vis_' . $vkey]) ? '1' : '0');
                 }
-                header('Location: nye2027.php?tab=visibility&saved=1'); exit;
+                header('Location: newyearseve.php?tab=visibility&saved=1'); exit;
             }
 
             // ---- Section order (admins only) ----
@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $order = array_values(array_intersect(array_filter(array_map('trim', explode(',', $_POST['order'] ?? ''))), $sectionOrderKeys));
                     save_setting('nye2027_section_order', implode(',', $order));
-                    header('Location: nye2027.php?tab=order&saved=1'); exit;
+                    header('Location: newyearseve.php?tab=order&saved=1'); exit;
                 }
             }
 
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
                 }
-                header('Location: nye2027.php?tab=' . urlencode($group) . '&saved=1'); exit;
+                header('Location: newyearseve.php?tab=' . urlencode($group) . '&saved=1'); exit;
             }
 
             // ---- Pick Your NYE cards ----
@@ -83,17 +83,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $q = db()->prepare('UPDATE blocks SET title=?, subtitle=?, body=?, sort=? WHERE id=? AND block_type="nye_pick_card"');
                     $q->execute([trim($title), trim($_POST['subtitle'][$id] ?? ''), trim($_POST['desc'][$id] ?? ''), (int) ($_POST['sort'][$id] ?? 0), $id]);
                 }
-                header('Location: nye2027.php?tab=pick&saved=1'); exit;
+                header('Location: newyearseve.php?tab=pick&saved=1'); exit;
             }
             if ($action === 'add_pick_card') {
                 $q = db()->prepare('INSERT INTO blocks (block_type,title,subtitle,body,sort,active) VALUES ("nye_pick_card",?,?,?,?,1)');
                 $q->execute([trim($_POST['new_title'] ?? 'New Option'), trim($_POST['new_subtitle'] ?? ''), trim($_POST['new_desc'] ?? ''), (int) ($_POST['new_sort'] ?? 99)]);
-                header('Location: nye2027.php?tab=pick&saved=1'); exit;
+                header('Location: newyearseve.php?tab=pick&saved=1'); exit;
             }
             if ($action === 'delete_pick_card') {
                 $q = db()->prepare('DELETE FROM blocks WHERE id=? AND block_type="nye_pick_card"');
                 $q->execute([(int) ($_POST['id'] ?? 0)]);
-                header('Location: nye2027.php?tab=pick&saved=1'); exit;
+                header('Location: newyearseve.php?tab=pick&saved=1'); exit;
             }
 
             // ---- Dinner sittings ----
@@ -117,17 +117,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $id,
                     ]);
                 }
-                header('Location: nye2027.php?tab=dinner&saved=1'); exit;
+                header('Location: newyearseve.php?tab=dinner&saved=1'); exit;
             }
             if ($action === 'add_sitting') {
                 $q = db()->prepare('INSERT INTO blocks (block_type,title,subtitle,body,link_url,link_url2,sort,active) VALUES ("nye_sitting",?,?,?,?,?,?,1)');
                 $q->execute([trim($_POST['new_title'] ?? 'New Sitting'), trim($_POST['new_price'] ?? ''), trim($_POST['new_dishes'] ?? ''), trim($_POST['new_book_url'] ?? ''), trim($_POST['new_book_label'] ?? ''), (int) ($_POST['new_sort'] ?? 99)]);
-                header('Location: nye2027.php?tab=dinner&saved=1'); exit;
+                header('Location: newyearseve.php?tab=dinner&saved=1'); exit;
             }
             if ($action === 'delete_sitting') {
                 $q = db()->prepare('DELETE FROM blocks WHERE id=? AND block_type="nye_sitting"');
                 $q->execute([(int) ($_POST['id'] ?? 0)]);
-                header('Location: nye2027.php?tab=dinner&saved=1'); exit;
+                header('Location: newyearseve.php?tab=dinner&saved=1'); exit;
             }
 
             // ---- Below ticket time slots ----
@@ -137,17 +137,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $q = db()->prepare('UPDATE blocks SET title=?, body=?, sort=? WHERE id=? AND block_type="nye_ticket_slot"');
                     $q->execute([trim($title), trim($_POST['desc'][$id] ?? ''), (int) ($_POST['sort'][$id] ?? 0), $id]);
                 }
-                header('Location: nye2027.php?tab=below&saved=1'); exit;
+                header('Location: newyearseve.php?tab=below&saved=1'); exit;
             }
             if ($action === 'add_ticket_slot') {
                 $q = db()->prepare('INSERT INTO blocks (block_type,title,body,sort,active) VALUES ("nye_ticket_slot",?,?,?,1)');
                 $q->execute([trim($_POST['new_title'] ?? 'New Time'), trim($_POST['new_desc'] ?? ''), (int) ($_POST['new_sort'] ?? 99)]);
-                header('Location: nye2027.php?tab=below&saved=1'); exit;
+                header('Location: newyearseve.php?tab=below&saved=1'); exit;
             }
             if ($action === 'delete_ticket_slot') {
                 $q = db()->prepare('DELETE FROM blocks WHERE id=? AND block_type="nye_ticket_slot"');
                 $q->execute([(int) ($_POST['id'] ?? 0)]);
-                header('Location: nye2027.php?tab=below&saved=1'); exit;
+                header('Location: newyearseve.php?tab=below&saved=1'); exit;
             }
 
             // ---- Make A Night Of It timeline steps ----
@@ -157,17 +157,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $q = db()->prepare('UPDATE blocks SET title=?, body=?, sort=? WHERE id=? AND block_type="nye_timeline_step"');
                     $q->execute([trim($title), trim($_POST['desc'][$id] ?? ''), (int) ($_POST['sort'][$id] ?? 0), $id]);
                 }
-                header('Location: nye2027.php?tab=band&saved=1'); exit;
+                header('Location: newyearseve.php?tab=band&saved=1'); exit;
             }
             if ($action === 'add_timeline_step') {
                 $q = db()->prepare('INSERT INTO blocks (block_type,title,body,sort,active) VALUES ("nye_timeline_step",?,?,?,1)');
                 $q->execute([trim($_POST['new_title'] ?? 'New Time'), trim($_POST['new_desc'] ?? ''), (int) ($_POST['new_sort'] ?? 99)]);
-                header('Location: nye2027.php?tab=band&saved=1'); exit;
+                header('Location: newyearseve.php?tab=band&saved=1'); exit;
             }
             if ($action === 'delete_timeline_step') {
                 $q = db()->prepare('DELETE FROM blocks WHERE id=? AND block_type="nye_timeline_step"');
                 $q->execute([(int) ($_POST['id'] ?? 0)]);
-                header('Location: nye2027.php?tab=band&saved=1'); exit;
+                header('Location: newyearseve.php?tab=band&saved=1'); exit;
             }
 
             // ---- FAQs ----
@@ -177,17 +177,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $q = db()->prepare('UPDATE blocks SET title=?, body=?, sort=? WHERE id=? AND block_type="nye_faq"');
                     $q->execute([trim($title), trim($_POST['desc'][$id] ?? ''), (int) ($_POST['sort'][$id] ?? 0), $id]);
                 }
-                header('Location: nye2027.php?tab=faqs&saved=1'); exit;
+                header('Location: newyearseve.php?tab=faqs&saved=1'); exit;
             }
             if ($action === 'add_faq') {
                 $q = db()->prepare('INSERT INTO blocks (block_type,title,body,sort,active) VALUES ("nye_faq",?,?,?,1)');
                 $q->execute([trim($_POST['new_title'] ?? 'New Question'), trim($_POST['new_desc'] ?? ''), (int) ($_POST['new_sort'] ?? 99)]);
-                header('Location: nye2027.php?tab=faqs&saved=1'); exit;
+                header('Location: newyearseve.php?tab=faqs&saved=1'); exit;
             }
             if ($action === 'delete_faq') {
                 $q = db()->prepare('DELETE FROM blocks WHERE id=? AND block_type="nye_faq"');
                 $q->execute([(int) ($_POST['id'] ?? 0)]);
-                header('Location: nye2027.php?tab=faqs&saved=1'); exit;
+                header('Location: newyearseve.php?tab=faqs&saved=1'); exit;
             }
         } catch (RuntimeException $ex) {
             $error = $ex->getMessage();
