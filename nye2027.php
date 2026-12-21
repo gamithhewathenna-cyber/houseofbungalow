@@ -95,83 +95,89 @@ $nye_sections = [
     'nye_split' => function () use ($sittings, $ticketSlots): void {
         if (!section_visible('nye_split')) return;
         ?>
-<section class="nye-split reveal">
-  <div class="nye-split-col nye-split-col--dinner">
-    <div class="nye-split-inner">
-      <?php if (setting('nye_dinner_eyebrow')): ?><p class="nye-eyebrow"><?= e(setting('nye_dinner_eyebrow')) ?></p><?php endif; ?>
-      <h2><?= e(setting('nye_dinner_heading')) ?></h2>
-      <p><?= enl(setting('nye_dinner_p1')) ?></p>
-      <?php $dinnerBullets = array_filter(array_map('trim', explode("\n", setting('nye_dinner_bullets')))); ?>
-      <?php if ($dinnerBullets): ?>
-        <ul class="nye-bullets">
-          <?php foreach ($dinnerBullets as $b): ?><li><?= e($b) ?></li><?php endforeach; ?>
-        </ul>
-      <?php endif; ?>
+<section class="nye-split-section reveal">
+  <div class="container">
+    <div class="nye-split">
+      <div class="nye-split-col nye-split-col--dinner">
+        <div class="nye-split-inner">
+          <?php if (setting('nye_dinner_eyebrow')): ?><p class="nye-eyebrow"><?= e(setting('nye_dinner_eyebrow')) ?></p><?php endif; ?>
+          <h2><?= e(setting('nye_dinner_heading')) ?></h2>
+          <p><?= enl(setting('nye_dinner_p1')) ?></p>
+          <?php $dinnerBullets = array_filter(array_map('trim', explode("\n", setting('nye_dinner_bullets')))); ?>
+          <?php if ($dinnerBullets): ?>
+            <ul class="nye-bullets">
+              <?php foreach ($dinnerBullets as $b): ?><li><?= e($b) ?></li><?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
 
-      <div class="nye-card-stack">
-        <?php foreach ($sittings as $sitting): ?>
-          <div class="nye-card nye-card--sitting">
-            <div class="nye-card-head">
-              <h3><?= e($sitting['title']) ?></h3>
-              <?php if ($sitting['subtitle']): ?><span class="nye-card-price">$<?= e($sitting['subtitle']) ?></span><?php endif; ?>
-            </div>
-            <?php if ($sitting['body']): ?><p class="nye-card-dishes"><?= enl($sitting['body']) ?></p><?php endif; ?>
-            <div class="nye-card-actions">
-              <?php if ($sitting['link_url']): ?>
-                <a class="link-underline" href="<?= e(url($sitting['link_url'])) ?>"><?= e($sitting['link_url2'] ?: 'Book This Sitting') ?></a>
+          <div class="nye-card-stack">
+            <?php foreach ($sittings as $sitting): ?>
+              <div class="nye-card nye-card--sitting">
+                <div class="nye-card-head">
+                  <h3><?= e($sitting['title']) ?></h3>
+                  <?php if ($sitting['subtitle']): ?><span class="nye-card-price">$<?= e($sitting['subtitle']) ?></span><?php endif; ?>
+                </div>
+                <?php if ($sitting['body']): ?><p class="nye-card-dishes"><?= enl($sitting['body']) ?></p><?php endif; ?>
+                <div class="nye-card-actions">
+                  <?php if ($sitting['link_url']): ?>
+                    <a class="nye-btn" href="<?= e(url($sitting['link_url'])) ?>"><?= e($sitting['link_url2'] ?: 'Book This Sitting') ?></a>
+                  <?php endif; ?>
+                  <?php if ($sitting['image']): ?>
+                    <a class="nye-pdf-link" href="<?= e(asset($sitting['image'])) ?>" target="_blank" rel="noopener" download>Download Menu (PDF)</a>
+                  <?php endif; ?>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+          <?php if (setting('nye_dinner_footnote')): ?><p class="hours-footnote"><?= enl(setting('nye_dinner_footnote')) ?></p><?php endif; ?>
+        </div>
+      </div>
+
+      <div class="nye-split-col nye-split-col--below">
+        <div class="nye-split-inner">
+          <?php if (setting('nye_below_eyebrow')): ?><p class="nye-eyebrow"><?= e(setting('nye_below_eyebrow')) ?></p><?php endif; ?>
+          <h2><?= e(setting('nye_below_heading')) ?></h2>
+          <p><?= enl(setting('nye_below_p1')) ?></p>
+          <?php $belowBullets = array_filter(array_map('trim', explode("\n", setting('nye_below_bullets')))); ?>
+          <?php if ($belowBullets): ?>
+            <ul class="nye-bullets">
+              <?php foreach ($belowBullets as $b): ?><li><?= e($b) ?></li><?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+
+          <div class="nye-card-stack">
+            <div class="nye-card nye-card--tickets">
+              <div class="nye-card-head">
+                <h3><?= e(setting('nye_below_tickets_heading', 'Below NYE Tickets')) ?></h3>
+                <?php if (setting('nye_below_tickets_price')): ?><span class="nye-card-price"><?= e(setting('nye_below_tickets_price')) ?></span><?php endif; ?>
+              </div>
+              <?php if ($ticketSlots): ?>
+                <div class="nye-ticket-slots">
+                  <?php foreach ($ticketSlots as $slot): ?>
+                    <div class="nye-ticket-slot">
+                      <span class="nye-ticket-time"><?= e($slot['title']) ?></span>
+                      <span class="nye-ticket-label"><?= e($slot['body']) ?></span>
+                    </div>
+                  <?php endforeach; ?>
+                </div>
               <?php endif; ?>
-              <?php if ($sitting['image']): ?>
-                <a class="nye-pdf-link" href="<?= e(asset($sitting['image'])) ?>" target="_blank" rel="noopener" download>Download Menu</a>
+              <?php if (setting('nye_below_tickets_btn_label')): ?>
+                <a class="nye-btn nye-btn--light" href="<?= e(url(setting('nye_below_tickets_btn_url', '#'))) ?>"><?= e(setting('nye_below_tickets_btn_label')) ?></a>
+              <?php endif; ?>
+            </div>
+
+            <div class="nye-card nye-card--vip">
+              <h3><?= e(setting('nye_below_vip_heading', 'VIP Booth & Bottle Service')) ?></h3>
+              <?php if (setting('nye_below_vip_note')): ?><p class="nye-card-note"><?= e(setting('nye_below_vip_note')) ?></p><?php endif; ?>
+              <?php if (setting('nye_below_vip_desc')): ?><p><?= enl(setting('nye_below_vip_desc')) ?></p><?php endif; ?>
+              <?php if (setting('nye_below_vip_btn_label')): ?>
+                <a class="nye-btn nye-btn--outline" href="<?= e(url(setting('nye_below_vip_btn_url', '#'))) ?>"><?= e(setting('nye_below_vip_btn_label')) ?></a>
               <?php endif; ?>
             </div>
           </div>
-        <?php endforeach; ?>
-      </div>
-      <?php if (setting('nye_dinner_footnote')): ?><p class="hours-footnote"><?= e(setting('nye_dinner_footnote')) ?></p><?php endif; ?>
-    </div>
-  </div>
-
-  <div class="nye-split-col nye-split-col--below">
-    <div class="nye-split-inner">
-      <?php if (setting('nye_below_eyebrow')): ?><p class="nye-eyebrow"><?= e(setting('nye_below_eyebrow')) ?></p><?php endif; ?>
-      <h2><?= e(setting('nye_below_heading')) ?></h2>
-      <p><?= enl(setting('nye_below_p1')) ?></p>
-      <?php $belowBullets = array_filter(array_map('trim', explode("\n", setting('nye_below_bullets')))); ?>
-      <?php if ($belowBullets): ?>
-        <ul class="nye-bullets">
-          <?php foreach ($belowBullets as $b): ?><li><?= e($b) ?></li><?php endforeach; ?>
-        </ul>
-      <?php endif; ?>
-
-      <div class="nye-card-stack">
-        <div class="nye-card nye-card--tickets">
-          <h3><?= e(setting('nye_below_tickets_heading', 'Below NYE Tickets')) ?></h3>
-          <?php if ($ticketSlots): ?>
-            <ul class="nye-ticket-slots">
-              <?php foreach ($ticketSlots as $slot): ?>
-                <li><span class="nye-ticket-time"><?= e($slot['title']) ?></span><span class="nye-ticket-label"><?= e($slot['body']) ?></span></li>
-              <?php endforeach; ?>
-            </ul>
-          <?php endif; ?>
-          <?php if (setting('nye_below_tickets_btn_label')): ?>
-            <div class="btn-wrap">
-              <a class="link-underline" href="<?= e(url(setting('nye_below_tickets_btn_url', '#'))) ?>"><?= e(setting('nye_below_tickets_btn_label')) ?></a>
-            </div>
-          <?php endif; ?>
-        </div>
-
-        <div class="nye-card nye-card--vip">
-          <h3><?= e(setting('nye_below_vip_heading', 'VIP Booth & Bottle Service')) ?></h3>
-          <?php if (setting('nye_below_vip_note')): ?><p class="nye-card-note"><?= e(setting('nye_below_vip_note')) ?></p><?php endif; ?>
-          <?php if (setting('nye_below_vip_desc')): ?><p><?= enl(setting('nye_below_vip_desc')) ?></p><?php endif; ?>
-          <?php if (setting('nye_below_vip_btn_label')): ?>
-            <div class="btn-wrap">
-              <a class="link-underline" href="<?= e(url(setting('nye_below_vip_btn_url', '#'))) ?>"><?= e(setting('nye_below_vip_btn_label')) ?></a>
-            </div>
-          <?php endif; ?>
+          <?php if (setting('nye_below_footnote')): ?><p class="hours-footnote"><?= enl(setting('nye_below_footnote')) ?></p><?php endif; ?>
         </div>
       </div>
-      <?php if (setting('nye_below_footnote')): ?><p class="hours-footnote"><?= e(setting('nye_below_footnote')) ?></p><?php endif; ?>
     </div>
   </div>
 </section>

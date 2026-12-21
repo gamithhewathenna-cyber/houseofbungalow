@@ -8,7 +8,7 @@ $fieldGroups = [
     'photos'  => ['nye_photo1_image', 'nye_photo1_caption', 'nye_photo2_image', 'nye_photo2_caption'],
     'pick'    => ['nye_pick_heading'],
     'dinner'  => ['nye_dinner_eyebrow', 'nye_dinner_heading', 'nye_dinner_p1', 'nye_dinner_bullets', 'nye_dinner_footnote'],
-    'below'   => ['nye_below_eyebrow', 'nye_below_heading', 'nye_below_p1', 'nye_below_bullets', 'nye_below_tickets_heading', 'nye_below_tickets_btn_label', 'nye_below_tickets_btn_url', 'nye_below_vip_heading', 'nye_below_vip_note', 'nye_below_vip_desc', 'nye_below_vip_btn_label', 'nye_below_vip_btn_url', 'nye_below_footnote'],
+    'below'   => ['nye_below_eyebrow', 'nye_below_heading', 'nye_below_p1', 'nye_below_bullets', 'nye_below_tickets_heading', 'nye_below_tickets_price', 'nye_below_tickets_btn_label', 'nye_below_tickets_btn_url', 'nye_below_vip_heading', 'nye_below_vip_note', 'nye_below_vip_desc', 'nye_below_vip_btn_label', 'nye_below_vip_btn_url', 'nye_below_footnote'],
     'band'    => ['nye_band_eyebrow', 'nye_band_heading', 'nye_band_p1', 'nye_band_btn1_label', 'nye_band_btn1_url', 'nye_band_btn2_label', 'nye_band_btn2_url'],
     'closing' => ['nye_closing_heading', 'nye_closing_subheading', 'nye_closing_btn1_label', 'nye_closing_btn1_url', 'nye_closing_btn2_label', 'nye_closing_btn2_url'],
 ];
@@ -342,7 +342,7 @@ include __DIR__ . '/layout.php';
   </form>
 
   <h3 style="margin-top:30px;">Sittings</h3>
-  <p class="group-help">Usually 2 sittings (e.g. First Sitting / Second Sitting). Dish list can be multiple lines - line breaks show on the live page. The PDF is an optional downloadable menu for that sitting.</p>
+  <p class="group-help">Usually 2 sittings (e.g. Early sitting · 5.30pm / Late sitting · 7.30pm). Dish list can be multiple lines - line breaks show on the live page. Book Button Label shows as a button, e.g. "BOOK 5.30PM". The PDF is an optional downloadable menu for that sitting.</p>
   <?php foreach ($sittings as $sitting): ?>
     <form method="post" enctype="multipart/form-data" style="border:1px solid #e0d3c4;border-radius:10px;padding:14px 16px;margin-bottom:14px;">
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
