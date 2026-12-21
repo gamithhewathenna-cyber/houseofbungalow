@@ -1724,6 +1724,8 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 .nye-btn--light:hover{background:#fff;border-color:#fff;color:var(--maroon);}
 .nye-btn--outline{background:transparent;border-color:rgba(255,255,255,.7);color:#fff;}
 .nye-btn--outline:hover{background:rgba(255,255,255,.14);border-color:#fff;}
+.nye-btn--outline-maroon{background:transparent;border-color:var(--maroon);color:var(--maroon);}
+.nye-btn--outline-maroon:hover{background:var(--maroon);color:#fff;}
 
 .nye-ticket-slots{display:flex;gap:10px;margin:0 0 22px;}
 .nye-ticket-slot{flex:1;text-align:center;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:14px 8px;}
@@ -1740,8 +1742,12 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 .nye-timeline-time{display:block;font-family:var(--serif);font-weight:400;font-size:25px;color:var(--ink);margin-bottom:6px;}
 .nye-timeline-label{display:block;font-family:var(--sans);font-weight:300;font-size:13px;line-height:1.4;color:var(--ink-soft);}
 
-.nye-closing{text-align:center;}
+.nye-closing{text-align:center;background:#ede1d2;}
 .nye-closing h2{font-family:var(--serif);font-weight:300;font-size:38px;color:var(--ink);margin:0 0 14px;}
+.nye-closing .subheading{
+  font-family:var(--sans);font-weight:400;font-size:15px;letter-spacing:.3px;
+  color:var(--ink-soft);margin:0 0 28px;
+}
 
 @media (max-width:760px){
   .nye-split{grid-template-columns:1fr;gap:18px;}

@@ -249,10 +249,10 @@ $nye_sections = [
     <?php if (setting('nye_closing_btn1_label') || setting('nye_closing_btn2_label')): ?>
       <div class="btn-wrap-row">
         <?php if (setting('nye_closing_btn1_label')): ?>
-          <a class="link-underline" href="<?= e(url(setting('nye_closing_btn1_url', '#'))) ?>"><?= e(setting('nye_closing_btn1_label')) ?></a>
+          <a class="nye-btn" href="<?= e(url(setting('nye_closing_btn1_url', '#'))) ?>"><?= e(setting('nye_closing_btn1_label')) ?></a>
         <?php endif; ?>
         <?php if (setting('nye_closing_btn2_label')): ?>
-          <a class="link-underline" href="<?= e(url(setting('nye_closing_btn2_url', '#'))) ?>"><?= e(setting('nye_closing_btn2_label')) ?></a>
+          <a class="nye-btn nye-btn--outline-maroon" href="<?= e(url(setting('nye_closing_btn2_url', '#'))) ?>"><?= e(setting('nye_closing_btn2_label')) ?></a>
         <?php endif; ?>
       </div>
     <?php endif; ?>
