@@ -1747,9 +1747,12 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 .nye-band .nye-timeline{
   display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:34px auto 30px;max-width:1150px;
 }
-.nye-timeline-step{flex:1 1 180px;text-align:left;background:var(--cream);border-radius:14px;padding:20px 22px;}
-.nye-timeline-time{display:block;font-family:var(--serif);font-weight:400;font-size:25px;color:var(--ink);margin-bottom:6px;}
-.nye-timeline-label{display:block;font-family:var(--sans);font-weight:300;font-size:13px;line-height:1.4;color:var(--ink-soft);}
+.nye-timeline-step{flex:1 1 180px;text-align:left;background:var(--cream);border-radius:14px;padding:20px 22px;transition:background-color .2s ease;}
+.nye-timeline-time{display:block;font-family:var(--serif);font-weight:400;font-size:25px;color:var(--ink);margin-bottom:6px;transition:color .2s ease;}
+.nye-timeline-label{display:block;font-family:var(--sans);font-weight:300;font-size:13px;line-height:1.4;color:var(--ink-soft);transition:color .2s ease;}
+.nye-timeline-step:hover{background:#4a0b10;}
+.nye-timeline-step:hover .nye-timeline-time{color:#fff;}
+.nye-timeline-step:hover .nye-timeline-label{color:rgba(255,255,255,.75);}
 
 .nye-closing{text-align:center;background:#ede1d2;}
 .nye-closing h2{font-family:var(--serif);font-weight:300;font-size:38px;color:var(--ink);margin:0 0 14px;}
