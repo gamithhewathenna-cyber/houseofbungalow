@@ -190,7 +190,7 @@ $nye_sections = [
   <div class="container">
     <?php if (setting('nye_band_eyebrow')): ?><p class="nye-eyebrow nye-eyebrow-light"><?= e(setting('nye_band_eyebrow', 'The Whole House')) ?></p><?php endif; ?>
     <h2><?= e(setting('nye_band_heading', 'Make a night of it.')) ?></h2>
-    <p class="subheading"><?= enl(setting('nye_band_p1')) ?></p>
+    <p class="lede"><?= enl(setting('nye_band_p1')) ?></p>
 
     <?php if ($timelineSteps): ?>
       <div class="nye-timeline">
@@ -206,10 +206,10 @@ $nye_sections = [
     <?php if (setting('nye_band_btn1_label') || setting('nye_band_btn2_label')): ?>
       <div class="btn-wrap-row">
         <?php if (setting('nye_band_btn1_label')): ?>
-          <a class="link-underline" href="<?= e(url(setting('nye_band_btn1_url', '#'))) ?>"><?= e(setting('nye_band_btn1_label')) ?></a>
+          <a class="nye-btn nye-btn--light" href="<?= e(url(setting('nye_band_btn1_url', '#'))) ?>"><?= e(setting('nye_band_btn1_label')) ?></a>
         <?php endif; ?>
         <?php if (setting('nye_band_btn2_label')): ?>
-          <a class="link-underline" href="<?= e(url(setting('nye_band_btn2_url', '#'))) ?>"><?= e(setting('nye_band_btn2_label')) ?></a>
+          <a class="nye-btn nye-btn--outline" href="<?= e(url(setting('nye_band_btn2_url', '#'))) ?>"><?= e(setting('nye_band_btn2_label')) ?></a>
         <?php endif; ?>
       </div>
     <?php endif; ?>
