@@ -95,6 +95,11 @@ $supper_sections = [
       <?php if (setting('supper_menu_dishes')): ?><p class="supper-menu-dishes"><?= enl(setting('supper_menu_dishes')) ?></p><?php endif; ?>
       <?php if (setting('supper_menu_addon_heading')): ?><p class="supper-menu-addon-heading"><?= e(setting('supper_menu_addon_heading')) ?></p><?php endif; ?>
       <?php if (setting('supper_menu_addon_items')): ?><p class="supper-menu-addon-items"><?= e(setting('supper_menu_addon_items')) ?></p><?php endif; ?>
+      <?php if (setting('supper_menu_pdf')): ?>
+        <div class="btn-wrap">
+          <a class="tag-btn" href="<?= e(asset(setting('supper_menu_pdf'))) ?>" target="_blank" rel="noopener" download>Download Menu</a>
+        </div>
+      <?php endif; ?>
       <?php if (setting('supper_menu_footnote')): ?><p class="hours-footnote"><?= enl(setting('supper_menu_footnote')) ?></p><?php endif; ?>
     </div>
   </div>

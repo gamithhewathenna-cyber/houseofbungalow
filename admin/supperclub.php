@@ -7,7 +7,7 @@ $fieldGroups = [
     'intro'   => ['supper_hero_image', 'supper_eyebrow', 'supper_title', 'supper_subheading_l1', 'supper_subheading_l2', 'supper_lede', 'supper_intro_btn_label', 'supper_intro_btn_url'],
     'about'   => ['supper_about_p1', 'supper_quote_label', 'supper_quote_text', 'supper_about_p2'],
     'photos'  => ['supper_photo1_image', 'supper_photo2_image'],
-    'menu'    => ['supper_menu_heading', 'supper_menu_price', 'supper_menu_p1', 'supper_menu_dishes', 'supper_menu_addon_heading', 'supper_menu_addon_items', 'supper_menu_footnote'],
+    'menu'    => ['supper_menu_heading', 'supper_menu_price', 'supper_menu_p1', 'supper_menu_dishes', 'supper_menu_addon_heading', 'supper_menu_addon_items', 'supper_menu_footnote', 'supper_menu_pdf'],
     'eras'    => ['supper_eras_heading', 'supper_eras_subheading', 'supper_eras_footer'],
     'closing' => ['supper_closing_heading', 'supper_closing_btn_label', 'supper_closing_btn_url'],
 ];
@@ -63,6 +63,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $uploaded = handle_upload('file_' . $key);
                             if ($uploaded !== null) {
                                 save_setting($key, $uploaded);
+                            }
+                        } elseif ($type === 'file') {
+                            $uploaded = handle_document_upload('file_' . $key);
+                            if ($uploaded !== null) {
+                                save_setting($key, $uploaded);
+                            } elseif (isset($_POST['remove_' . $key])) {
+                                save_setting($key, '');
                             }
                         } else {
                             if (array_key_exists($key, $_POST)) {
@@ -155,6 +162,13 @@ function render_supper_field(array $f): void
           <?php endif; ?>
           <input type="file" name="file_<?= e($key) ?>" accept="image/*" data-crop-ratio="<?= e(crop_ratio_for_key($key)) ?>">
           <span class="help">Current: <code><?= e($val ?: 'none') ?></code>. Leave empty to keep it.</span>
+        <?php elseif ($type === 'file'): ?>
+          <?php if ($val): ?>
+            <div style="margin-bottom:6px;"><a href="<?= e(asset($val)) ?>" target="_blank" rel="noopener">Current PDF</a></div>
+            <span class="help" style="display:block;margin-bottom:4px;"><input type="checkbox" name="remove_<?= e($key) ?>" value="1"> Remove</span>
+          <?php endif; ?>
+          <input type="file" name="file_<?= e($key) ?>" accept="application/pdf">
+          <span class="help">Upload a PDF to show a "Download Menu" button on the live page. Leave empty to keep the current one.</span>
         <?php else: ?>
           <input type="text" name="<?= e($key) ?>" value="<?= e($val) ?>">
         <?php endif; ?>
