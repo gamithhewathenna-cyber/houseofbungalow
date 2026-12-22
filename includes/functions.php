@@ -248,6 +248,7 @@ function main_nav_items(): array
         ['key' => 'brunch',        'label' => 'BOTTOMLESS BRUNCH',  'url' => 'brunch.php'],
         ['key' => 'dinnerparty',   'label' => 'DINNER PARTY',       'url' => 'dinnerparty.php'],
         ['key' => 'newyearseve',   'label' => "NEW YEAR'S EVE",     'url' => 'newyearseve.php'],
+        ['key' => 'supperclub',    'label' => 'SUPPER CLUB',        'url' => 'supperclub.php'],
         ['key' => 'privateevents', 'label' => 'PRIVATE EVENTS',     'url' => 'privateevents.php'],
         ['key' => 'cafe',          'label' => 'CAFÉ',               'url' => 'cafe.php'],
     ];

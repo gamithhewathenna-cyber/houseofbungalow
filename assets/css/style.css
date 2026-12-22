@@ -1771,6 +1771,98 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 }
 
 /* ------------------------------------------------------------------ */
+/* Supper Club page                                                    */
+/* ------------------------------------------------------------------ */
+.supper-eyebrow{
+  font-family:var(--sans);font-weight:700;font-size:13px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--maroon);margin:0 0 10px;text-align:center;
+}
+.supper-title{
+  font-family:var(--serif);font-weight:300;font-size:42px;color:var(--maroon);
+  text-transform:uppercase;letter-spacing:1px;text-align:center;margin:0 0 20px;
+}
+
+.supper-about-p{
+  font-family:var(--sans);font-weight:400;font-size:15px;line-height:1.65;
+  color:var(--ink-soft);max-width:700px;margin:0 auto 30px;text-align:center;
+}
+.supper-postcard{
+  max-width:340px;margin:0 auto 30px;background:#fdfaf5;border:1px solid #e0d3c4;
+  border-radius:10px;padding:28px 26px;box-shadow:0 14px 30px rgba(40,20,10,.12);
+  transform:rotate(-3deg);text-align:center;
+}
+.supper-postcard-label{
+  font-family:var(--sans);font-weight:700;font-size:11px;letter-spacing:1.3px;
+  text-transform:uppercase;color:var(--maroon);margin:0 0 10px;
+}
+.supper-postcard-quote{
+  font-family:var(--serif);font-style:italic;font-weight:700;font-size:22px;
+  line-height:1.35;color:var(--ink);margin:0;
+}
+.supper-postcard-rule{width:30px;height:2px;background:var(--maroon);display:block;margin:14px auto 0;}
+
+.supper-photos{padding:40px 0;}
+.supper-photos-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1200px;margin:0 auto;}
+.supper-photo{border-radius:18px;overflow:hidden;aspect-ratio:4/3;}
+.supper-photo img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .4s ease;
+}
+.supper-photo:hover img{transform:scale(1.06);}
+
+.supper-menu-card{
+  max-width:620px;margin:0 auto;text-align:center;background:#faf6f0;
+  border:1px solid #e0d3c4;border-radius:14px;padding:40px;
+}
+.supper-menu-card h2{font-family:var(--serif);font-weight:300;font-size:32px;color:var(--ink);margin:0 0 14px;}
+.supper-menu-price{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--maroon);margin:0 0 16px;}
+.supper-menu-card p{font-family:var(--sans);font-weight:400;font-size:15px;line-height:1.6;color:var(--ink-soft);margin:0 0 16px;}
+.supper-menu-dishes{font-style:italic;}
+.supper-menu-addon-heading{font-weight:700;color:var(--ink);margin:0 0 4px !important;}
+.supper-menu-addon-items{font-size:13.5px;margin:0 0 16px;}
+.supper-menu-card .hours-footnote{font-style:italic;margin:16px auto 0;}
+
+.supper-eras .lede{margin-left:auto;margin-right:auto;}
+.supper-era-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1150px;margin:34px auto 30px;}
+.supper-era-card{
+  border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:26px 20px;
+  background:transparent;text-align:center;
+}
+.supper-era-date{
+  font-family:var(--sans);font-weight:700;font-size:11px;letter-spacing:1.3px;
+  text-transform:uppercase;color:rgba(255,255,255,.65);margin:0 0 8px;
+}
+.supper-era-name{font-family:var(--serif);font-weight:300;font-size:32px;color:#fff;margin:0 0 10px;}
+.supper-era-desc{
+  font-family:var(--serif);font-style:italic;font-weight:300;font-size:14px;
+  line-height:1.5;color:rgba(255,255,255,.8);margin:0 0 16px;
+}
+.supper-era-link{
+  display:inline-block;font-family:var(--sans);font-weight:600;font-size:12px;
+  letter-spacing:1px;text-transform:uppercase;color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.6);padding:4px 0;
+  transition:color .2s ease,border-color .2s ease,background-color .2s ease;
+}
+.supper-era-link:hover{background:#fff;color:var(--maroon);border-color:#fff;padding-left:10px;padding-right:10px;}
+.supper-eras-footer{
+  font-family:var(--sans);font-weight:400;font-size:12px;letter-spacing:.8px;
+  text-transform:uppercase;color:rgba(255,255,255,.65);margin:0;
+}
+
+.supper-closing{text-align:center;}
+.supper-closing h2{font-family:var(--serif);font-weight:300;font-size:36px;color:var(--ink);line-height:1.3;max-width:650px;margin:0 auto 26px;}
+
+@media (max-width:760px){
+  .supper-title{font-size:32px;}
+  .supper-photos-grid{grid-template-columns:1fr;gap:18px;}
+  .supper-era-grid{grid-template-columns:1fr 1fr;}
+  .supper-menu-card{padding:28px 22px;}
+}
+@media (max-width:480px){
+  .supper-era-grid{grid-template-columns:1fr;}
+}
+
+/* ------------------------------------------------------------------ */
 /* Responsive                                                         */
 /* ------------------------------------------------------------------ */
 @media (max-width:1450px){
