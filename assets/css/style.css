@@ -1827,16 +1827,23 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
 .supper-era-card{
   border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:26px 20px;
   background:transparent;text-align:center;
+  transition:background-color .25s ease,border-color .25s ease;
 }
+.supper-era-card:hover{background:var(--cream);border-color:var(--cream);}
 .supper-era-date{
   font-family:var(--sans);font-weight:700;font-size:11px;letter-spacing:1.3px;
   text-transform:uppercase;color:rgba(255,255,255,.65);margin:0 0 8px;
+  transition:color .25s ease;
 }
-.supper-era-name{font-family:var(--serif);font-weight:300;font-size:32px;color:#fff;margin:0 0 10px;}
+.supper-era-card:hover .supper-era-date{color:var(--maroon);}
+.supper-era-name{font-family:var(--serif);font-weight:300;font-size:32px;color:#fff;margin:0 0 10px;transition:color .25s ease;}
+.supper-era-card:hover .supper-era-name{color:var(--ink);}
 .supper-era-desc{
   font-family:var(--serif);font-style:italic;font-weight:300;font-size:14px;
   line-height:1.5;color:rgba(255,255,255,.8);margin:0 0 16px;
+  transition:color .25s ease;
 }
+.supper-era-card:hover .supper-era-desc{color:var(--ink-soft);}
 .supper-era-link{
   display:inline-block;font-family:var(--sans);font-weight:600;font-size:12px;
   letter-spacing:1px;text-transform:uppercase;color:#fff;
@@ -1844,6 +1851,8 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
   transition:color .2s ease,border-color .2s ease,background-color .2s ease;
 }
 .supper-era-link:hover{background:#fff;color:var(--maroon);border-color:#fff;padding-left:10px;padding-right:10px;}
+.supper-era-card:hover .supper-era-link{color:var(--maroon);border-color:var(--maroon);}
+.supper-era-card:hover .supper-era-link:hover{background:var(--maroon);color:#fff;border-color:var(--maroon);}
 .supper-eras-footer{
   font-family:var(--sans);font-weight:400;font-size:12px;letter-spacing:.8px;
   text-transform:uppercase;color:rgba(255,255,255,.65);margin:0;
