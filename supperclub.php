@@ -93,7 +93,12 @@ $supper_sections = [
       <?php if (setting('supper_menu_price')): ?><p class="supper-menu-price"><?= e(setting('supper_menu_price')) ?></p><?php endif; ?>
       <?php if (setting('supper_menu_p1')): ?><p><?= enl(setting('supper_menu_p1')) ?></p><?php endif; ?>
       <?php if (setting('supper_menu_dishes')): ?><p class="supper-menu-dishes"><?= enl(setting('supper_menu_dishes')) ?></p><?php endif; ?>
-      <?php if (setting('supper_menu_addon_heading')): ?><p class="supper-menu-addon-heading"><?= e(setting('supper_menu_addon_heading')) ?></p><?php endif; ?>
+      <?php if (setting('supper_menu_addon_heading')): ?>
+        <p class="supper-menu-addon-heading">
+          <?= e(setting('supper_menu_addon_heading')) ?>
+          <?php if (setting('supper_menu_addon_price')): ?><span class="supper-menu-addon-price"><?= e(setting('supper_menu_addon_price')) ?></span><?php endif; ?>
+        </p>
+      <?php endif; ?>
       <?php if (setting('supper_menu_addon_items')): ?><p class="supper-menu-addon-items"><?= e(setting('supper_menu_addon_items')) ?></p><?php endif; ?>
       <?php if (setting('supper_menu_pdf')): ?>
         <div class="btn-wrap">

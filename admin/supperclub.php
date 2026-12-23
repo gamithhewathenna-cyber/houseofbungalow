@@ -7,7 +7,7 @@ $fieldGroups = [
     'intro'   => ['supper_hero_image', 'supper_eyebrow', 'supper_title', 'supper_subheading_l1', 'supper_subheading_l2', 'supper_lede', 'supper_intro_btn_label', 'supper_intro_btn_url'],
     'about'   => ['supper_about_p1', 'supper_quote_label', 'supper_quote_text', 'supper_about_p2'],
     'photos'  => ['supper_photo1_image', 'supper_photo2_image'],
-    'menu'    => ['supper_menu_heading', 'supper_menu_price', 'supper_menu_p1', 'supper_menu_dishes', 'supper_menu_addon_heading', 'supper_menu_addon_items', 'supper_menu_footnote', 'supper_menu_pdf'],
+    'menu'    => ['supper_menu_heading', 'supper_menu_price', 'supper_menu_p1', 'supper_menu_dishes', 'supper_menu_addon_heading', 'supper_menu_addon_price', 'supper_menu_addon_items', 'supper_menu_footnote', 'supper_menu_pdf'],
     'eras'    => ['supper_eras_heading', 'supper_eras_subheading', 'supper_eras_footer'],
     'closing' => ['supper_closing_heading', 'supper_closing_btn_label', 'supper_closing_btn_url'],
 ];
