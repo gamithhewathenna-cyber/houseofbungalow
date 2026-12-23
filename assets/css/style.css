@@ -1822,11 +1822,11 @@ body.scroll-locked{overflow:hidden;position:fixed;width:100%;}
   border:1px solid #e0d3c4;border-radius:14px;padding:40px;
 }
 .supper-menu-card h2{font-family:var(--serif);font-weight:300;font-size:32px;color:var(--ink);margin:0 0 14px;}
-.supper-menu-price{font-family:var(--sans);font-weight:700;font-size:18px;color:var(--maroon);margin:0 0 16px;}
+.supper-menu-price{font-family:var(--sans);font-weight:800;font-size:19px;color:var(--maroon);margin:0 0 16px;}
 .supper-menu-card p{font-family:var(--sans);font-weight:400;font-size:15px;line-height:1.6;color:var(--ink-soft);margin:0 0 16px;}
 .supper-menu-dishes{font-style:italic;}
 .supper-menu-addon-heading{font-weight:400;color:var(--ink);margin:0 0 4px !important;}
-.supper-menu-addon-price{font-family:var(--sans);font-weight:700;font-size:18px;color:var(--maroon);}
+.supper-menu-addon-price{font-family:var(--sans);font-weight:800;font-size:19px;color:var(--maroon);}
 .supper-menu-addon-items{font-size:13.5px;margin:0 0 16px;}
 .supper-menu-card .hours-footnote{font-style:italic;margin:16px auto 0;}
 
